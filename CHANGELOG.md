@@ -1,0 +1,10 @@
+# Changelog
+
+## 1.0.0
+
+- Extract 12 Sprint Poker roles; add requirements, UI design, data, ML and DevOps specialists.
+- Share the bounded slice lifecycle, clarification/requirements/plan gates, debugging, quality verification, documentation and diagram-as-code skills.
+- Preserve existing model/effort defaults; add explicit defaults for new roles.
+- Provide project templates, prompts, migration guide and optional pinned Impeccable 4.9.0 (manual-first adapter, supplied vendor source and notices).
+- Install/update/check via explicit Git tags, SHA-256 lock, collision/drift protection and optional adoption backup.
+- Static/install integration tests; live Codex agent launches and behavior evaluations remain project rollout checks.

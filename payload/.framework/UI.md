@@ -1,0 +1,3 @@
+# UI integration
+
+Impeccable is optional at framework installation, but required for UI work when the project adopts that gate. Existing projects keep their own pinned skill and safe launcher. New UI projects may copy the provided optional vendor bundle from the framework release (see repository README); use the project policy to choose permitted commands and design modes. Default to manual playbook reading and normal local browser checks; no automatic network, hooks, registration, install, login, generation or vendor engine execution. No new dependencies without approval. Report unavailable checks explicitly; do not claim manual review equals an engine pass.
