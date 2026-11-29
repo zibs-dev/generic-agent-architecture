@@ -204,8 +204,17 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual((app / name).read_bytes(), before[name])
         self.assertIn(b'server-state/reconnect', (app / 'docs/agent-system/MODEL-ROUTING.md').read_bytes())
         self.assertIn(b'pnpm audit --audit-level high', (app / 'docs/TEST_STRATEGY.md').read_bytes())
-        for name in ('.codex/config.toml', '.codex/skills/sprint-poker-quality-gate/SKILL.md',
-                     'docs/agent-system/IMPECCABLE.md'):
+        ui = 'docs/agent-system/IMPECCABLE.md'
+        policy = (app / ui).read_bytes()
+        self.assertIn(b'once against the final diff', policy)
+        self.assertIn(b'Report the scan as unavailable.', policy)
+        self.assertIn(b'required Playwright and manual browser checks', policy)
+        self.assertNotIn(b'placeholder scaffold', policy)
+        self.assertEqual(policy.split(b'## Installation and provenance')[1].split(b'## Use')[0],
+                         before[ui].split(b'## Installation and provenance')[1].split(b'## Use')[0])
+        self.assertEqual(policy.split(b'## Review decisions and boundaries')[1],
+                         before[ui].split(b'## Review decisions and boundaries')[1])
+        for name in ('.codex/config.toml', '.codex/skills/sprint-poker-quality-gate/SKILL.md'):
             self.assertEqual((app / name).read_bytes(), before[name])
         self.call(app, 'update', installed=True)
         self.call(app, 'check', installed=True)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6
+
+- Clarify Sprint Poker's Impeccable scan applicability, finding disposition, and fallback evidence through the existing policy reconciliation.
+
 ## 1.2.5
 
 - Require Sprint Poker agents to read the project routing policy before selecting or accepting delegated work.
