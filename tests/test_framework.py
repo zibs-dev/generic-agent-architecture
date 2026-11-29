@@ -195,8 +195,17 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn(b'GAA model routing', (app / 'docs/agent-system/MODEL-ROUTING.md').read_bytes())
         self.assertIn(b'Sprint Poker selects', (app / 'AGENTS.md').read_bytes())
         self.assertIn(b'Review is read-only.', (app / 'docs/agents/reviewer.md').read_bytes())
+        for role in ('architect', 'docs-researcher', 'security-reviewer', 'test-auditor'):
+            brief = (app / f'docs/agents/{role}.md').read_bytes()
+            self.assertIn(b'Review is read-only.', brief)
+            self.assertNotIn(b'scoped implementation', brief)
+        for role in ('frontend', 'backend'):
+            name = f'docs/agents/{role}.md'
+            self.assertEqual((app / name).read_bytes(), before[name])
+        self.assertIn(b'server-state/reconnect', (app / 'docs/agent-system/MODEL-ROUTING.md').read_bytes())
+        self.assertIn(b'pnpm audit --audit-level high', (app / 'docs/TEST_STRATEGY.md').read_bytes())
         for name in ('.codex/config.toml', '.codex/skills/sprint-poker-quality-gate/SKILL.md',
-                     'docs/agent-system/IMPECCABLE.md', 'docs/agents/security-reviewer.md'):
+                     'docs/agent-system/IMPECCABLE.md'):
             self.assertEqual((app / name).read_bytes(), before[name])
         self.call(app, 'update', installed=True)
         self.call(app, 'check', installed=True)

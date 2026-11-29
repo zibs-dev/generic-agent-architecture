@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.4
+
+- Complete Sprint Poker policy reconciliation for read-only briefs, state and reconnect routing, and the existing dependency audit gate.
+- Map material risks to independent review responsibilities and verify closure of blocking findings against the final diff.
+
 ## 1.2.3
 
 - Reconcile the known Sprint Poker routing declaration and reviewer brief during adoption or upgrade. Back up edited files and stop before writes on conflicting policy text.

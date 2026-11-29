@@ -15,6 +15,48 @@
       ],
       "after": "Evidence and findings, files examined, recommended corrections, tests to add, and unresolved risks.\n\n## Authority\nReview is read-only. Report findings to the controller. The assigned implementation owner applies fixes. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n",
       "trigger": "Advisory or scoped implementation only."
+    },
+    "docs/agents/architect.md": {
+      "before": [
+        "Evidence and findings, files examined, recommendations/changes within role, tests to add, and unresolved risks.\n\n## Authority\nAdvisory or scoped implementation only. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n"
+      ],
+      "after": "Evidence and findings, files examined, recommended corrections, tests to add, and unresolved risks.\n\n## Authority\nReview is read-only. Report findings to the controller. The assigned implementation owner applies fixes. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n",
+      "trigger": "Advisory or scoped implementation only."
+    },
+    "docs/agents/docs-researcher.md": {
+      "before": [
+        "Evidence and findings, files examined, recommendations/changes within role, tests to add, and unresolved risks.\n\n## Authority\nAdvisory or scoped implementation only. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n"
+      ],
+      "after": "Evidence and findings, files examined, recommended corrections, tests to add, and unresolved risks.\n\n## Authority\nReview is read-only. Report findings to the controller. The assigned implementation owner applies fixes. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n",
+      "trigger": "Advisory or scoped implementation only."
+    },
+    "docs/agents/security-reviewer.md": {
+      "before": [
+        "Evidence and findings, files examined, recommendations/changes within role, tests to add, and unresolved risks.\n\n## Authority\nAdvisory or scoped implementation only. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n"
+      ],
+      "after": "Evidence and findings, files examined, recommended corrections, tests to add, and unresolved risks.\n\n## Authority\nReview is read-only. Report findings to the controller. The assigned implementation owner applies fixes. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n",
+      "trigger": "Advisory or scoped implementation only."
+    },
+    "docs/agents/test-auditor.md": {
+      "before": [
+        "Evidence and findings, files examined, recommendations/changes within role, tests to add, and unresolved risks.\n\n## Authority\nAdvisory or scoped implementation only. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n"
+      ],
+      "after": "Evidence and findings, files examined, recommended corrections, tests to add, and unresolved risks.\n\n## Authority\nReview is read-only. Report findings to the controller. The assigned implementation owner applies fixes. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n",
+      "trigger": "Advisory or scoped implementation only."
+    },
+    "docs/agent-system/MODEL-ROUTING.md": {
+      "before": [
+        "Escalate persistent hard design/security questions after a focused Sol investigation to the controller; consider a bounded Astra second opinion only if available and approved. Do not assume a spawn override defeats a pinned role. Compare accepted changes, missed defects, retries, latency and usage over real slices. Read-only is behavioral, not sandbox enforcement.\n"
+      ],
+      "after": "Assign server-state/reconnect logic and ambiguous cross-layer implementation to a Sol-pinned backend or worker role, including when the affected code is under frontend paths.\n\nFor persistent hard design/security questions, escalate after a focused Sol investigation to the controller; consider a bounded Astra second opinion only if available and approved. Do not assume a spawn override defeats a pinned role. Compare accepted changes, missed defects, retries, latency and usage over real slices. Read-only is behavioral, not sandbox enforcement.\n",
+      "trigger": "Escalate persistent hard design/security questions"
+    },
+    "docs/TEST_STRATEGY.md": {
+      "before": [
+        "5. Review against acceptance criteria and dependency vulnerabilities.\n"
+      ],
+      "after": "5. Review against acceptance criteria and check dependency vulnerabilities. Run `pnpm audit --audit-level high` separately from `pnpm check`, matching CI. Record the audit result with the other gate evidence.\n",
+      "trigger": "5. Review against acceptance criteria and dependency vulnerabilities."
     }
   }
 }
