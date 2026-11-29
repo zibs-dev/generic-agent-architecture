@@ -193,11 +193,45 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(backup['.codex/agents/architect.toml'], before['.codex/agents/architect.toml'])
         self.assertTrue((app / 'AGENTS.md').read_bytes().startswith(before['AGENTS.md']))
         self.assertIn(b'GAA model routing', (app / 'docs/agent-system/MODEL-ROUTING.md').read_bytes())
+        self.assertIn(b'Sprint Poker selects', (app / 'AGENTS.md').read_bytes())
+        self.assertIn(b'Review is read-only.', (app / 'docs/agents/reviewer.md').read_bytes())
         for name in ('.codex/config.toml', '.codex/skills/sprint-poker-quality-gate/SKILL.md',
                      'docs/agent-system/IMPECCABLE.md', 'docs/agents/security-reviewer.md'):
             self.assertEqual((app / name).read_bytes(), before[name])
         self.call(app, 'update', installed=True)
         self.call(app, 'check', installed=True)
+
+    def test_sprint_poker_upgrade_reconciles_known_policy(self):
+        app = self.project_fixture('sprint-poker', 'reconciliation')
+        self.adoption_backup(self.call(app, 'install', *self.install_args()))
+        rules = json.loads((ROOT / 'payload/.framework/reconciliations/sprint-poker.json').read_text())
+        for name, patch in rules['documents'].items():
+            path = app / name
+            path.write_text(path.read_text().replace(patch['after'], patch['before'][0])
+                            + '\nUnrelated project note.\n')
+        before = self.snapshot(app)
+        self.call(app, 'update', '--dry-run', installed=True)
+        self.assertEqual(self.snapshot(app), before)
+        output = self.call(app, 'update', installed=True)
+        self.assertEqual(self.adoption_backup(output), {n: before[n] for n in rules['documents']})
+        for name, patch in rules['documents'].items():
+            self.assertEqual((app / name).read_bytes(),
+                             before[name].replace(patch['before'][0].encode(), patch['after'].encode()))
+        self.assertNotIn('Advisory:', self.call(app, 'check', installed=True))
+        after = self.snapshot(app)
+        self.call(app, 'update', installed=True)
+        self.assertEqual(self.snapshot(app), after)
+
+    def test_sprint_poker_policy_conflict_prevents_upgrade(self):
+        app = self.project_fixture('sprint-poker', 'reconciliation-conflict')
+        self.adoption_backup(self.call(app, 'install', *self.install_args()))
+        reviewer = app / 'docs/agents/reviewer.md'
+        reviewer.write_text(reviewer.read_text().replace('Review is read-only.',
+                            'Advisory or scoped implementation only. Custom project exception.'))
+        before = self.snapshot(app)
+        output = self.call(app, 'update', installed=True, ok=False)
+        self.assertIn('Integration reconciliation conflict: docs/agents/reviewer.md', output)
+        self.assertEqual(self.snapshot(app), before)
 
     def test_agent_and_skill_schema(self):
         agents = sorted((ROOT/'payload/.codex/agents').glob('*.toml'))

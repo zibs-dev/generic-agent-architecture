@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Reconcile the known Sprint Poker routing declaration and reviewer brief during adoption or upgrade. Back up edited files and stop before writes on conflicting policy text.
+
 ## 1.2.2
 
 - Report known stale routing declarations during integrity checks and document the role selection contract and fallback independent-review triggers.

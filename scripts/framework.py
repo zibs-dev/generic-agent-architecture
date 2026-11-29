@@ -14,6 +14,7 @@ import tomllib
 LOCK = 'framework.lock'
 SELF = '.framework/framework.py'
 MIGRATIONS = '.framework/migrations'
+RECONCILIATIONS = '.framework/reconciliations'
 WORKFLOW = '.framework/WORKFLOW.md'
 ROUTING = '.framework/MODEL-ROUTING.md'
 VERSION_RE = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+\Z')
@@ -157,12 +158,44 @@ def advise_integration(authority):
               'to shared roles, as defined in their TOMLs.', file=sys.stderr)
 
 
+def reconcile(root, payload, edits):
+    """Apply release-defined policy edits to recognized integration text only."""
+    authority = edits.get('AGENTS.md', read(root, 'AGENTS.md'))
+    if not integrated(authority):
+        return
+    for path, data in payload.items():
+        if PurePosixPath(path).parent.as_posix() != RECONCILIATIONS or not path.endswith('.json'):
+            continue
+        profile = json.loads(data)
+        if authority.splitlines()[0] != profile['heading'].encode():
+            continue
+        documents = profile['documents']
+        originals = {name: edits.get(name, read(root, name)) for name in documents}
+        if not any(patch['trigger'].encode() in (originals[name] or b'')
+                   for name, patch in documents.items()):
+            continue
+        for name, patch in documents.items():
+            if name != 'AGENTS.md' and not (name.startswith('docs/') and name.endswith('.md')):
+                raise ValueError(f'Invalid integration reconciliation path: {name}')
+            original = originals[name]
+            before = [text.encode() for text in patch['before']]
+            after = patch['after'].encode()
+            if not after or not before or not all(before):
+                raise ValueError(f'Invalid integration reconciliation text: {name}')
+            matches = [text for text in before if original and text in original]
+            if original and not matches and original.count(after) == 1:
+                continue
+            if len(matches) != 1 or original.count(matches[0]) != 1 or after in original:
+                raise ValueError(f'Integration reconciliation conflict: {name}; expected known policy text')
+            edits[name] = original.replace(matches[0], after, 1)
+
+
 def adoption(root, payload, lock):
     """Apply only a tested, exact-source migration. Preserve project-owned policies."""
     authority = read(root,'AGENTS.md')
     if authority is None:
         return {}, set()
-    # An integrated project's files are never rewritten on ordinary upgrades.
+    # Integrated projects skip first adoption. Explicit release reconciliations run separately.
     if integrated(authority) and lock:
         return {}, set()
     collisions = {n for n,d in payload.items() if not (lock and n in lock['files']) and (old := read(root,n)) is not None and old != d}
@@ -234,7 +267,13 @@ def apply(args):
         authority = read(root, 'AGENTS.md')
         if not integrated(authority):
             raise ValueError('Root AGENTS.md does not reference shared workflow and routing')
-        validate_roles(root, {n:read(root,n) for n in lock['files']})
+        payload = {n: read(root, n) for n in lock['files']}
+        validate_roles(root, payload)
+        pending = {}
+        reconcile(root, payload, pending)
+        if pending:
+            print(f"Advisory: integration reconciliation pending for {', '.join(sorted(pending))}. "
+                  f"Run update --version {lock['version']} with this launcher.", file=sys.stderr)
         advise_integration(authority)
         print(f"Verified v{lock['version']} ({len(lock['files'])} managed files)")
         return
@@ -287,6 +326,8 @@ def apply(args):
             seeds['.codex/config.toml'] = (source/'templates/.codex/config.toml').read_bytes()
     old = lock['files'] if lock else {}
     edits, allowed = adoption(root,payload,lock) if args.action != 'init' else ({},set())
+    if args.action != 'init':
+        reconcile(root, payload, edits)
     desired = {**payload, **seeds, **edits}
     validate_roles(root, payload, edits)
     authority = desired.get('AGENTS.md', read(root, 'AGENTS.md'))

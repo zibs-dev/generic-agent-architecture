@@ -9,10 +9,10 @@ Requires Git and Python 3.11+. Use your existing private GitHub repository `gene
 ```sh
 python3 -m unittest discover -s tests -v
 git add .
-git commit -m "Release Generic Agent Architecture v1.2.2"
-git tag -a v1.2.2 -m "GAA v1.2.2"
+git commit -m "Release Generic Agent Architecture v1.2.3"
+git tag -a v1.2.3 -m "GAA v1.2.3"
 git push origin main
-git push origin v1.2.2
+git push origin v1.2.3
 ```
 
 Use your actual SSH/HTTPS URL below. Never embed credentials. Keep a trusted local clone of the framework; private Git access uses your normal credentials. Use immutable tags (protect tags in GitHub if available).
@@ -54,7 +54,7 @@ From the application root:
 python3 .framework/framework.py update --version latest
 ```
 
-Or specify a stable tag (`--version v1.2.2`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
+Or specify a stable tag (`--version v1.2.3`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
 
 ## 5. Improve and release the framework
 
@@ -75,3 +75,30 @@ Source lives in `payload/`; runtime files are copied to Codex discovery paths. R
 ## Codex smoke checks (central release and pilot, not each project update)
 
 In a fresh trusted session, ask Codex to list discovered roles, then spawn `explorer` and `plan-checker` on a small read-only task. Check role/model/effort, bounded handoff and no edits. For a UI project, verify the skill and approved design checks are available. Review an actual slice before wider rollout; passing installer tests is not proof of agent quality. Explicitly report unavailable models/permissions rather than silently substituting. See [official custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+## Post-upgrade review prompt
+
+Paste this into a fresh, trusted Codex chat rooted in the upgraded project:
+
+```text
+Critically review this project's installed GAA version. Start with framework.lock
+and run python3 .framework/framework.py check. Read root AGENTS.md, the shared
+workflow and routing guidance, and the relevant project config, role TOMLs,
+role briefs, skills, and canonical gate instructions.
+
+Could two agents reasonably make different decisions about which role to
+launch, what that role may do, which gates must run, who can make fixes, or
+what evidence is required to finish? Look for conflicting instructions,
+duplicate steps, missing handoffs, stale references, and lost project-specific
+capabilities. Check UI and Impeccable requirements where applicable. If the
+previous setup is available locally, use it to verify what changed.
+
+Where the client supports it, use the project-selected read-only roles to
+independently check the highest-risk findings. Report which roles actually
+launched and which model, effort, and sandbox details were observable.
+
+Report findings in severity order, with file and line references, the decision
+an agent could get wrong, who owns the fix, and the smallest correction. Flag
+recurring setup fixes that GAA should deliver through an upgrade. List checks
+actually run and what remains unverified. Keep this review read-only.
+```

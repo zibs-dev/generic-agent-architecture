@@ -1,0 +1,20 @@
+{
+  "heading": "# AGENTS.md — Sprint Poker Orchestration Authority",
+  "documents": {
+    "AGENTS.md": {
+      "before": [
+        "Read `.framework/WORKFLOW.md` and `.framework/MODEL-ROUTING.md` before work. Shared defaults are authoritative for agent routing; all existing project constraints and stronger gates above remain binding. Read `docs/rules/engineering-principles.md` and the relevant project role brief in `docs/agents/` for domain-specific responsibilities and `docs/agent-system/IMPECCABLE.md` for material UI work. Use gaa-engineering and gaa-quality-gate alongside the project-specific engineering/quality skills. Read-only role constraints remain binding; stop on contradictions.",
+        "Read `.framework/WORKFLOW.md` and `.framework/MODEL-ROUTING.md` before work. Use the shared role pool and the project controller settings in `.codex/config.toml`. Project constraints and mandatory gates remain binding. Read `docs/rules/engineering-principles.md` and the relevant project role brief in `docs/agents/` for domain-specific responsibilities and `docs/agent-system/IMPECCABLE.md` for material UI work. Use the project engineering and quality skills, applying shared guidance within the same checks. Read-only role constraints remain binding; stop on contradictions."
+      ],
+      "after": "Read `.framework/WORKFLOW.md` and `.framework/MODEL-ROUTING.md` before work. Sprint Poker selects GAA’s shared role pool. The shared role TOMLs define model and effort. Project role briefs add domain responsibilities and may narrow shared role authority. Controller defaults and concurrency live in `.codex/config.toml`. Project constraints and mandatory gates remain binding. Read `docs/rules/engineering-principles.md` and the relevant project role brief in `docs/agents/` for domain-specific responsibilities and `docs/agent-system/IMPECCABLE.md` for material UI work. Use the project engineering and quality skills, applying shared guidance within the same checks. Read-only role constraints remain binding; stop on contradictions.",
+      "trigger": "Shared defaults are authoritative for agent routing"
+    },
+    "docs/agents/reviewer.md": {
+      "before": [
+        "Evidence and findings, files examined, recommendations/changes within role, tests to add, and unresolved risks.\n\n## Authority\nAdvisory or scoped implementation only. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n"
+      ],
+      "after": "Evidence and findings, files examined, recommended corrections, tests to add, and unresolved risks.\n\n## Authority\nReview is read-only. Report findings to the controller. The assigned implementation owner applies fixes. `AGENTS.md` and canonical docs remain authoritative. No unrequested deployment or broad refactor.\n",
+      "trigger": "Advisory or scoped implementation only."
+    }
+  }
+}

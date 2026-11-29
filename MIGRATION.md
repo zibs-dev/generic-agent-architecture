@@ -8,7 +8,17 @@ python3 .framework/framework.py update --version latest
 
 No manual reconciliation for compatible, integrated projects. `latest` refuses implicit major-version changes. Restart Codex. Explicit version pins and `--dry-run` remain available. Failures leave the previous setup intact on ordinary errors; commit a baseline before running. Do not edit managed files.
 
-If `check` reports managed-file drift, review the diff and restore the listed files from the release commit recorded in `framework.lock` before updating. Exclude managed files from automatic formatting. Compatible upgrades leave project-owned instructions, role overrides and configuration in place.
+If `check` reports managed-file drift, review the diff and restore the listed files from the release commit recorded in `framework.lock` before updating. Exclude managed files from automatic formatting. Compatible upgrades preserve project-owned instructions, role overrides and configuration except for documented, exact-text reconciliations.
+
+### Sprint Poker routing reconciliation in v1.2.3
+
+Use the trusted v1.2.3 framework checkout to run this upgrade once:
+
+```sh
+python3 scripts/framework.py update --project ../sprint-poker --version v1.2.3
+```
+
+Earlier installed launchers can install the v1.2.3 payload but cannot execute its new reconciliation during that run. If you already upgraded with an older launcher, rerun the installed `update --version v1.2.3` to apply it. The migration replaces the recognized routing and reviewer passages, backs up the originals, and stops if either passage has a conflicting edit. Subsequent compatible upgrades use the normal command above.
 
 `check` reports known stale integration wording as an advisory, separately from integrity failures. Update the indicated project-owned instructions using the role selection contract in `.framework/MODEL-ROUTING.md`.
 
