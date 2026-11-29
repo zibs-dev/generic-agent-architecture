@@ -1,0 +1,9 @@
+# Project-scoped defaults. See docs/agent-system/MODEL-ROUTING.md.
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+
+[agents]
+default_subagent_model = "gpt-6.1-sol"
+default_subagent_reasoning_effort = "medium"
+# Three spawned agents plus the primary; delegate selectively.
+max_concurrent_threads_per_session = 3

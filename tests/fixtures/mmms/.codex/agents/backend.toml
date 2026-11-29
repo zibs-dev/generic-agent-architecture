@@ -1,0 +1,8 @@
+name = "backend"
+description = "Bounded domain, application, persistence, or worker implementation with regression tests."
+model = "gpt-5.6-terra"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+Follow AGENTS.md and mingming-engineering; apply domain and debugging skills as needed. Own only assigned files. Keep domain rules independent of infrastructure. Test authorization, transactions, concurrency and failure paths where relevant. Preserve unrelated work. Return changed paths, checks and risks. Do not delegate, commit, deploy, reset databases, or make unapproved architectural decisions. Escalate uncertainty to the controller.
+"""

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Select exact-source adoption profiles for multiple projects. Add MMMS migration with project-owned model routing, role permissions, skills, quality gates and Impeccable integration.
+
 ## 1.1.0
 
 - Single-command latest stable or explicit-tag upgrade; automatic pre/post structural verification.

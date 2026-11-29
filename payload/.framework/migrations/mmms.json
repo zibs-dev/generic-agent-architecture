@@ -1,0 +1,34 @@
+{
+  "authority_sha256": "ea1ed060887b821240221680c9a8f7d24e809e109c76fe0dc5d0daadf20518b4",
+  "sources": {
+    ".codex/agents/architect.toml": "8f147c437f0b02a892facf2c4ccdfb2ae6efe492d9301044c29b1ae53e1ad4bd",
+    ".codex/agents/backend.toml": "c55cefb028722d6a2321b55552917bcadeddf7d335b39886d151e9fa776f188d",
+    ".codex/agents/docs-researcher.toml": "e16c792575329b291cf1296e1242637969e00d5cdd4d4966fe00e158297bb274",
+    ".codex/agents/documentation.toml": "ec4b83dc569be5d008ec4373a26e7397cddab46cd3f4239cce4108a800b056de",
+    ".codex/agents/explorer.toml": "4af44c2978008f26623aa19fd16182dff4b8b91a0be545ac65da5e8ddf432d2d",
+    ".codex/agents/frontend.toml": "a464b355ad462295a5f6cbb49181c9899b21f3ab8a60833b8955be247fd76b45",
+    ".codex/agents/plan-checker.toml": "61249ded9a650f0dea94324785ac4ae3af7633e8c263bdc522442862531e7363",
+    ".codex/agents/reviewer.toml": "ddbc88722e7584d5170c7901f6ccba77f4a1fcc22f7f438ade2ed0087d80b498",
+    ".codex/agents/security-reviewer.toml": "8b277854f79597655d39e41301462e12227dfbc117aeaf12689949e32fc43599",
+    ".codex/agents/test-auditor.toml": "526344b0de2a16d80d0941ae7c7842dc616934cc849764b8d3de94a96bd3146b",
+    ".codex/agents/tester.toml": "3a70ce68643a212443d9efee1b7e6c7dfa90ab1869019826d37cdf41ddae57d4",
+    ".codex/agents/worker.toml": "e334459e29939837bd7a9f35937da44bea326b4e20d0cbbe89d5434d3b66cd30",
+    ".codex/config.toml": "843f49d8536b92d149e71a7d0dadeed733f8902c8066f554dc934528c52c3c0d"
+  },
+  "append": "\n## Generic Agent Architecture integration\n\nFollow `.framework/WORKFLOW.md` and read `.framework/MODEL-ROUTING.md` for added shared specialists. Use gaa-engineering and gaa-quality-gate alongside the Ming Ming skills and gates above. Follow the MMMS orchestration, review and handoff rules in `docs/agent-system/` throughout.\n\nFor the existing MMMS roles, use the project-owned `mmms-<role>` agent (convert underscores to hyphens, e.g. `test_auditor` → `mmms-test-auditor`). This applies to both the legacy role names in MMMS docs and the equivalent shared workflow roles. Use the model, effort and sandbox in those project role files and the routing and escalation policy in `docs/agent-system/01-Orchestration-Rules.md`. Shared specialists have the shared defaults.\n",
+  "replace": {},
+  "preserve_roles": {
+    ".codex/agents/architect.toml": "mmms-architect",
+    ".codex/agents/backend.toml": "mmms-backend",
+    ".codex/agents/docs-researcher.toml": "mmms-docs-researcher",
+    ".codex/agents/documentation.toml": "mmms-documentation",
+    ".codex/agents/explorer.toml": "mmms-explorer",
+    ".codex/agents/frontend.toml": "mmms-frontend",
+    ".codex/agents/plan-checker.toml": "mmms-plan-checker",
+    ".codex/agents/reviewer.toml": "mmms-reviewer",
+    ".codex/agents/security-reviewer.toml": "mmms-security-reviewer",
+    ".codex/agents/test-auditor.toml": "mmms-test-auditor",
+    ".codex/agents/tester.toml": "mmms-tester",
+    ".codex/agents/worker.toml": "mmms-worker"
+  }
+}

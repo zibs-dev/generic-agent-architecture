@@ -1,0 +1,14 @@
+# Project-scoped Codex configuration.
+# Keep this file intentionally small.
+model = "gpt-5.6-terra"
+model_reasoning_effort = "medium"
+
+[agents]
+default_subagent_model = "gpt-5.6-terra"
+default_subagent_reasoning_effort = "medium"
+# Enough parallelism for independent exploration/review without encouraging
+# a swarm of agents on a small application.
+max_concurrent_threads_per_session = 4
+
+# Explicit role models live in .codex/agents; delegate selectively.
+# Enable MCP servers deliberately rather than accumulating tools by default.

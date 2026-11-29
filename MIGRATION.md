@@ -8,20 +8,20 @@ python3 .framework/framework.py update --version latest
 
 No manual reconciliation for compatible, integrated projects. `latest` refuses implicit major-version changes. Restart Codex. Explicit version pins and `--dry-run` remain available. Failures leave the previous setup intact on ordinary errors; commit a baseline before running. Do not edit managed files.
 
-## First adoption / v1.0.0 bootstrap
+## First adoption
 
 From the current trusted framework checkout:
 
 ```sh
-# Existing project without framework.lock
-python3 scripts/framework.py install --project ../sprint-poker --repo <GIT_URL> --version latest
-# Existing v1.0.0 installation
-python3 scripts/framework.py update --project ../sprint-poker --version latest
+python3 scripts/framework.py install --project <PROJECT_PATH> --repo <GIT_URL> --version latest
 ```
 
-The supplied Sprint Poker snapshot has an exact-hash adoption profile. It keeps the original AGENTS.md rules, role briefs, domain skills, Impeccable, config, code and progress; adds shared references and replaces obsolete agent routing/readme text with pointers. Backups of changed originals are printed. It also handles a v1.0.0 install of that unchanged snapshot. No project-specific changes are guessed.
+The installer selects a profile using the root instructions and validates the profiled source files before writing. It prints the backup location for replaced originals.
 
-Unknown or changed legacy setups (including MMMS/Ayt Bet until profiled): the installer stops. Use Codex once to prepare a project-specific reconciliation; do not manually compare every file. In a clean branch ask it:
+- **MMMS** (`../mingming-management-system`). Use `--version v1.2.0` to pin the first release with the MMMS profile and omit `--with-impeccable` to keep the existing skill and hooks. Migration appends shared workflow references and preserves all 12 MMMS roles as project-owned `mmms-*` agents with their original instructions, sandbox modes, models and efforts. Root instructions route MMMS work to these aliases. Project configuration, canonical docs, skills and quality gates stay project-owned.
+- **Sprint Poker** (`../sprint-poker`). Migration keeps the project rules, role briefs, domain skills, configuration and Impeccable, and replaces legacy agent-system pointers. For the profiled v1.0.0 installation, use the current trusted checkout once with `python3 scripts/framework.py update --project ../sprint-poker --version latest`.
+
+Unknown legacy setups or changed profiled sources fail before writes. For one-time reconciliation in a clean branch, ask Codex:
 
 > Read AGENTS.md, canonical project rules, existing agent/skill definitions and GAA workflow. Preserve all project-specific constraints, quality gates, model exceptions and handoff requirements. Reconcile duplicate instructions into project-owned rules, add explicit shared workflow/routing references, and retire only demonstrably redundant legacy role files. Verify preserved requirements and references, run the applicable checks, then run the GAA installer. Stop for material conflicts; do not commit or push.
 

@@ -13,7 +13,7 @@ import tomllib
 
 LOCK = 'framework.lock'
 SELF = '.framework/framework.py'
-PROFILE = '.framework/migrations/sprint-poker.json'
+MIGRATIONS = '.framework/migrations'
 WORKFLOW = '.framework/WORKFLOW.md'
 ROUTING = '.framework/MODEL-ROUTING.md'
 VERSION_RE = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+\Z')
@@ -111,7 +111,7 @@ def resolve_version(repo, requested):
     return max(versions, key=lambda v: tuple(map(int, v.split('.'))))
 
 
-def validate_roles(root, payload):
+def validate_roles(root, payload, project_edits=None):
     roles = {}
     for n, d in payload.items():
         if n.startswith('.codex/agents/') and n.endswith('.toml'):
@@ -134,16 +134,15 @@ def validate_roles(root, payload):
         if not payload.get(f'.agents/skills/gaa-{name}/SKILL.md'):
             raise ValueError(f'Missing baseline skill: {name}')
     directory = safe(root, '.codex/agents')
-    if directory.exists():
-        for path in directory.glob('*.toml'):
-            n = path.relative_to(root).as_posix()
-            if n in payload:
-                continue
-            a = tomllib.loads(read(root,n).decode())
-            name = a.get('name')
-            if not isinstance(name,str) or not name or name in roles:
-                raise ValueError(f'Invalid or duplicate local agent: {n}')
-            roles[name] = n
+    local = {path.relative_to(root).as_posix() for path in directory.glob('*.toml')}
+    project_edits = project_edits or {}
+    local.update(n for n in project_edits if n.startswith('.codex/agents/') and n.endswith('.toml'))
+    for n in sorted(local - payload.keys()):
+        data = project_edits[n] if n in project_edits else read(root, n)
+        name = tomllib.loads(data.decode()).get('name')
+        if not isinstance(name, str) or not name or name in roles:
+            raise ValueError(f'Invalid or duplicate local agent: {n}')
+        roles[name] = n
 
 
 def integrated(data):
@@ -155,19 +154,26 @@ def adoption(root, payload, lock):
     authority = read(root,'AGENTS.md')
     if authority is None:
         return {}, set()
-    profile = json.loads(payload[PROFILE]) if PROFILE in payload else None
     # An integrated project's files are never rewritten on ordinary upgrades.
     if integrated(authority) and lock:
         return {}, set()
     collisions = {n for n,d in payload.items() if not (lock and n in lock['files']) and (old := read(root,n)) is not None and old != d}
     if integrated(authority) and not collisions:
         return {}, set()
-    if not profile or sha(authority) != profile['authority_sha256']:
+    authority_hash = sha(authority)
+    profiles = [json.loads(data) for name, data in payload.items()
+                if PurePosixPath(name).parent.as_posix() == MIGRATIONS and name.endswith('.json')]
+    matches = [profile for profile in profiles if profile['authority_sha256'] == authority_hash]
+    if not matches:
         raise ValueError('No matching tested adoption profile. Project unchanged. See MIGRATION.md for one-time automated reconciliation.')
+    if len(matches) != 1:
+        raise ValueError('Ambiguous adoption profiles; project unchanged')
+    profile = matches[0]
+    preserved_roles = profile.get('preserve_roles', {})
     for n,h in profile['sources'].items():
         old = read(root,n)
         # v1.0 adoption may already have installed the shared agents.
-        if lock and n in lock['files']:
+        if lock and n in lock['files'] and n not in preserved_roles:
             continue
         if old is None or sha(old) != h:
             raise ValueError(f'Adoption profile mismatch: {n}; project unchanged')
@@ -176,7 +182,24 @@ def adoption(root, payload, lock):
         raise ValueError('Unrecognised adoption collision: ' + ', '.join(sorted(collisions - allowed)))
     edits = {'AGENTS.md': authority + profile['append'].encode()}
     for n, text in profile['replace'].items():
+        if n not in profile['sources'] or managed(n) or n in (LOCK, 'AGENTS.md'):
+            raise ValueError(f'Invalid adoption replacement: {n}')
         edits[n] = text.encode()
+    for source, name in preserved_roles.items():
+        if (source not in profile['sources'] or source not in payload
+                or PurePosixPath(source).parent.as_posix() != '.codex/agents'
+                or not source.endswith('.toml') or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name)):
+            raise ValueError(f'Invalid adoption role: {source}')
+        target = f'.codex/agents/{name}.toml'
+        if target in payload or target in edits or read(root, target) is not None:
+            raise ValueError(f'Unmanaged collision: {target}')
+        original = read(root, source).decode()
+        legacy_name = tomllib.loads(original)['name']
+        renamed, count = re.subn(r'(?m)^name = "' + re.escape(legacy_name) + r'"$',
+                                 f'name = "{name}"', original)
+        if count != 1 or tomllib.loads(renamed)['name'] != name:
+            raise ValueError(f'Cannot preserve adoption role: {source}')
+        edits[target] = renamed.encode()
     return edits, allowed
 
 
@@ -242,9 +265,9 @@ def apply(args):
         if args.action == 'install' and read(root,'.codex/config.toml') is None:
             seeds['.codex/config.toml'] = (source/'templates/.codex/config.toml').read_bytes()
     old = lock['files'] if lock else {}
-    validate_roles(root,payload)
     edits, allowed = adoption(root,payload,lock) if args.action != 'init' else ({},set())
     desired = {**payload, **seeds, **edits}
+    validate_roles(root, payload, edits)
     if not integrated(desired.get('AGENTS.md',read(root,'AGENTS.md'))):
         raise ValueError('Root AGENTS.md integration missing')
     backups = {}

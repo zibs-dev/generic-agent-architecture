@@ -1,5 +1,8 @@
 import json
 import hashlib
+import importlib.util
+import io
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,8 +10,10 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / 'tests/fixtures'
 
 
 def run(*args, cwd=None):
@@ -49,6 +54,135 @@ class FrameworkTests(unittest.TestCase):
 
     def install_args(self):
         return ['--repo',str(self.repo),'--version',self.version]
+
+    def project_fixture(self, profile, suffix):
+        app = self.base / f'{profile}-{suffix}'
+        shutil.copytree(FIXTURES / profile, app)
+        return app
+
+    def snapshot(self, root):
+        return {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob('*') if p.is_file()}
+
+    def adoption_backup(self, output):
+        backup = Path(output.split('backed up to ')[1].split(';')[0])
+        self.addCleanup(shutil.rmtree, backup)
+        return self.snapshot(backup)
+
+    def test_mmms_adoption_upgrade_and_rollback(self):
+        app = self.project_fixture('mmms', 'lifecycle')
+        for name in ('src/app.ts', '.github/workflows/continuous-integration.yml',
+                     'docs/product/functional-requirements.md', 'docs/workstreams/inventory.md',
+                     'DESIGN.md', 'PRODUCT.md', '.agents/skills/impeccable/SKILL.md',
+                     '.agents/skills/impeccable/scripts/impeccable'):
+            path = app / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'Existing {name}\n')
+        hook = app / '.agents/skills/impeccable/scripts/impeccable'
+        hook.chmod(0o755)
+        before = self.snapshot(app)
+        self.call(app, 'install', *self.install_args(), '--dry-run')
+        self.assertEqual(self.snapshot(app), before)
+        output = self.call(app, 'install', *self.install_args())
+        backup = self.adoption_backup(output)
+        original_roles = {n: d for n, d in before.items() if n.startswith('.codex/agents/')}
+        self.assertEqual(len(original_roles), 12)
+        self.assertEqual(backup, {'AGENTS.md': before['AGENTS.md'], **original_roles})
+        for name, original in original_roles.items():
+            alias = f'mmms-{Path(name).stem}'
+            local = (app / f'.codex/agents/{alias}.toml').read_text()
+            expected = tomllib.loads(original.decode())
+            expected['name'] = alias
+            self.assertEqual(tomllib.loads(local), expected)
+            self.assertEqual((app / name).read_bytes(), (ROOT / 'payload' / name).read_bytes())
+        authority = (app / 'AGENTS.md').read_bytes()
+        self.assertTrue(authority.startswith(before['AGENTS.md']))
+        self.assertIn(b'mmms-test-auditor', authority[len(before['AGENTS.md']):])
+        self.assertIn(b'docs/agent-system/01-Orchestration-Rules.md', authority)
+        for name in before.keys() - original_roles.keys() - {'AGENTS.md'}:
+            self.assertEqual((app / name).read_bytes(), before[name], name)
+        self.assertEqual(hook.stat().st_mode & 0o777, 0o755)
+        installed = self.snapshot(app)
+        lock = json.loads(installed['framework.lock'])
+        self.assertFalse(lock['with_impeccable'])
+        self.assertFalse(any('/mmms-' in name for name in lock['files']))
+        self.call(app, 'check', installed=True)
+        self.call(app, 'update', installed=True)
+        upgraded = self.snapshot(app)
+        self.assertEqual(json.loads(upgraded['framework.lock'])['version'], self.next)
+        self.assertEqual({n: d for n, d in upgraded.items()
+                          if n not in lock['files'] and n != 'framework.lock'
+                          and n != '.framework/obsolete.txt'},
+                         {n: d for n, d in installed.items() if n not in lock['files'] and n != 'framework.lock'})
+        self.call(app, 'check', installed=True)
+        self.call(app, 'update', '--version', self.version, installed=True)
+        self.call(app, 'check', installed=True)
+        self.assertEqual(self.snapshot(app), installed)
+
+    def test_mmms_conflicts_leave_project_unchanged(self):
+        for label, name, content, message in (
+            ('authority', 'AGENTS.md', '# local change', 'No matching tested adoption profile'),
+            ('source', '.codex/agents/worker.toml', '# local change', 'Adoption profile mismatch'),
+            ('alias', '.codex/agents/mmms-worker.toml', '# local change', 'Unmanaged collision'),
+            ('shared', '.codex/agents/devops.toml', '# local change', 'Unrecognised adoption collision'),
+            ('role-name', '.codex/agents/local.toml', 'name = "mmms-worker"', 'duplicate local agent'),
+        ):
+            with self.subTest(label=label):
+                app = self.project_fixture('mmms', label)
+                with (app / name).open('ab') as f:
+                    f.write(f'\n{content}\n'.encode())
+                before = self.snapshot(app)
+                output = self.call(app, 'install', *self.install_args(), ok=False)
+                self.assertIn(message, output)
+                self.assertEqual(self.snapshot(app), before)
+
+    def test_mmms_failed_write_restores_original_files(self):
+        app = self.project_fixture('mmms', 'failed-write')
+        before = self.snapshot(app)
+        spec = importlib.util.spec_from_file_location('framework', ROOT / 'scripts/framework.py')
+        framework = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(framework)
+        backup = self.base / 'failed-write-backup'
+        backup.mkdir()
+        write = framework.write
+        resolved_app = app.resolve()
+
+        def fail_lock(root, name, data):
+            if root == resolved_app and name == 'framework.lock':
+                raise OSError('simulated lock write failure')
+            write(root, name, data)
+
+        mkdtemp = tempfile.mkdtemp
+
+        def make_temp(*args, **kwargs):
+            if kwargs.get('prefix') == 'gaa-adoption-':
+                return str(backup)
+            return mkdtemp(*args, **kwargs)
+
+        argv = ['framework.py', 'install', '--project', str(app), *self.install_args()]
+        diagnostics = io.StringIO()
+        with (patch.object(framework, 'write', side_effect=fail_lock),
+              patch.object(framework.tempfile, 'mkdtemp', side_effect=make_temp),
+              patch.object(sys, 'argv', argv),
+              redirect_stdout(diagnostics), redirect_stderr(diagnostics)):
+            self.assertEqual(framework.main(), 1)
+        self.assertIn('simulated lock write failure', diagnostics.getvalue())
+        self.assertEqual(self.snapshot(app), before)
+        self.assertEqual(len(self.snapshot(backup)), 13)
+
+    def test_real_sprint_poker_profile_still_applies(self):
+        app = self.project_fixture('sprint-poker', 'legacy')
+        before = self.snapshot(app)
+        output = self.call(app, 'install', *self.install_args())
+        backup = self.adoption_backup(output)
+        self.assertEqual(backup['.codex/agents/architect.toml'], before['.codex/agents/architect.toml'])
+        self.assertTrue((app / 'AGENTS.md').read_bytes().startswith(before['AGENTS.md']))
+        self.assertIn(b'GAA model routing', (app / 'docs/agent-system/MODEL-ROUTING.md').read_bytes())
+        for name in ('.codex/config.toml', '.codex/skills/sprint-poker-quality-gate/SKILL.md',
+                     'docs/agent-system/IMPECCABLE.md', 'docs/agents/security-reviewer.md'):
+            self.assertEqual((app / name).read_bytes(), before[name])
+        self.call(app, 'update', installed=True)
+        self.call(app, 'check', installed=True)
 
     def test_agent_and_skill_schema(self):
         agents = sorted((ROOT/'payload/.codex/agents').glob('*.toml'))

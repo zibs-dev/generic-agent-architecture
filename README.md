@@ -9,10 +9,10 @@ Requires Git and Python 3.11+. Use your existing private GitHub repository `gene
 ```sh
 python3 -m unittest discover -s tests -v
 git add .
-git commit -m "Release Generic Agent Architecture v1.1.0"
-git tag -a v1.1.0 -m "GAA v1.1.0"
+git commit -m "Release Generic Agent Architecture v1.2.0"
+git tag -a v1.2.0 -m "GAA v1.2.0"
 git push origin main
-git push origin v1.1.0
+git push origin v1.2.0
 ```
 
 Use your actual SSH/HTTPS URL below. Never embed credentials. Keep a trusted local clone of the framework; private Git access uses your normal credentials. Use immutable tags (protect tags in GitHub if available).
@@ -44,7 +44,7 @@ From a trusted framework checkout, with a clean Git baseline:
 python3 scripts/framework.py install --project ../sprint-poker --repo <YOUR_FRAMEWORK_GIT_URL> --version latest
 ```
 
-Known Sprint Poker snapshot: migration, project rule preservation, backup and structural checks run automatically. Unknown legacy configurations stop before writes; see [MIGRATION.md](MIGRATION.md). Restart Codex after success. No automatic commit/push.
+Automatic adoption covers profiled Sprint Poker and MMMS snapshots. See [MIGRATION.md](MIGRATION.md) for profile requirements, backups and how to reconcile unknown legacy configurations. Restart Codex after success.
 
 ## 4. Upgrade or roll back
 
@@ -54,7 +54,7 @@ From the application root:
 python3 .framework/framework.py update --version latest
 ```
 
-Or specify a stable tag (`--version v1.1.0`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
+Or specify a stable tag (`--version v1.2.0`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
 
 ## 5. Improve and release the framework
 
