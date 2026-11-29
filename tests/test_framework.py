@@ -268,6 +268,24 @@ class FrameworkTests(unittest.TestCase):
         self.call(app,'update','--version',self.next,installed=True,ok=False)
         self.assertEqual(json.loads((app/'framework.lock').read_text())['version'],self.version)
 
+    def test_stale_routing_declaration_is_advisory(self):
+        app = self.base / 'stale-routing'
+        self.call(app, 'init', *self.install_args())
+        root = app / 'AGENTS.md'
+        current = root.read_bytes()
+        legacy = current + b'\nShared defaults are authoritative for agent routing.\n'
+        root.write_bytes(legacy)
+        output = self.call(app, 'check', installed=True)
+        self.assertIn('AGENTS.md uses legacy routing language', output)
+        self.assertIn('Verified v', output)
+        self.assertEqual(root.read_bytes(), legacy)
+        output = self.call(app, 'update', '--version', self.next, installed=True)
+        self.assertIn('Name the project-selected role pool', output)
+        self.assertEqual(root.read_bytes(), legacy)
+        root.write_bytes(current)
+        output = self.call(app, 'check', installed=True)
+        self.assertNotIn('Advisory:', output)
+
     def test_invalid_release_blocks(self):
         app=self.base/'invalid'; self.call(app,'init',*self.install_args())
         repo=self.base/'invalid-release'; shutil.copytree(self.repo,repo)

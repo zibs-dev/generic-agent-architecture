@@ -10,6 +10,8 @@ No manual reconciliation for compatible, integrated projects. `latest` refuses i
 
 If `check` reports managed-file drift, review the diff and restore the listed files from the release commit recorded in `framework.lock` before updating. Exclude managed files from automatic formatting. Compatible upgrades leave project-owned instructions, role overrides and configuration in place.
 
+`check` reports known stale integration wording as an advisory, separately from integrity failures. Update the indicated project-owned instructions using the role selection contract in `.framework/MODEL-ROUTING.md`.
+
 ## First adoption
 
 From the current trusted framework checkout:
@@ -27,4 +29,4 @@ Unknown legacy setups or changed profiled sources fail before writes. For one-ti
 
 > Read AGENTS.md, canonical project rules, existing agent/skill definitions and GAA workflow. Preserve all project-specific constraints, quality gates, model exceptions and handoff requirements. Reconcile duplicate instructions into project-owned rules, add explicit shared workflow/routing references, and retire only demonstrably redundant legacy role files. Verify preserved requirements and references, run the applicable checks, then run the GAA installer. Stop for material conflicts; do not commit or push.
 
-Codex needs the trusted framework checkout to compare the actual payload. Do not delete unique local roles or skills. After successful adoption, future compatible updates use the single command above. Reusable exact-source profiles belong in the framework and require regression tests. Major/schema migrations may require a new trusted bootstrap or a new tested profile.
+Codex needs the trusted framework checkout to compare the actual payload. Do not delete unique local roles or skills. After successful adoption, future compatible updates use the single command above. Exact-source profiles are one-time compatibility adapters and require regression tests. Ongoing domain and orchestration policy belongs in the consuming project. Major/schema migrations may require a new trusted bootstrap or a new tested profile.

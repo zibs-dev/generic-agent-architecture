@@ -4,4 +4,6 @@ The project owns role selection and escalation in root `AGENTS.md` and its refer
 
 Each selected role's TOML defines its model and reasoning effort. GAA releases maintain the shared role files in `.codex/agents/`; project owners maintain their custom role files and any sandbox settings. If a configured role cannot launch, report the failure to the controller for an explicit routing decision.
 
+In root `AGENTS.md`, name the role pool the project uses, identify any local overrides, and link the shared workflow and routing guidance. For a project using the shared pool, a sufficient routing declaration is “This project selects GAA's shared role pool. Shared role TOMLs define model and effort.”
+
 Use independent reviewers for the applicable gates. Keep delegation flat and give each role only the context it needs.

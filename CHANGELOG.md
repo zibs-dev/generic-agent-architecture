@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Report known stale routing declarations during integrity checks and document the role selection contract and fallback independent-review triggers.
+
 ## 1.2.1
 
 - Clarify project ownership of role selection, engineering skills and plan closure in the shared workflow and MMMS adoption.

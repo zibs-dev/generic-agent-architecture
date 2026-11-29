@@ -15,4 +15,6 @@ Root `AGENTS.md` and its canonical references own project decisions, role select
 8. Update the existing development plan/progress and affected canonical docs. Retain durable decisions and close the active plan according to the project's archival policy. Report outcome, actual checks, demo evidence if applicable, risks and next action. No routine reports.
 
 ## Proportionality and boundaries
+Use project risk triggers and applicable mandatory gates. As a fallback, treat changes to authorization, persistent data integrity or migrations, concurrency, and external contracts as material risk. Use independent review matched to the risk.
+
 Small reversible changes may use a short inline plan and controller review; do not skip material gates. Documentation-only work: verify references/consistency, not unrelated builds or restarts. No commit, push, PR action, real deployment, production resource changes, destructive cleanup or secret exposure without explicit user authorization. Project-approved local operations must be bounded and documented. Read `.framework/DOCUMENTATION.md` and relevant skills when needed.

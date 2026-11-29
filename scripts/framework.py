@@ -149,6 +149,14 @@ def integrated(data):
     return data is not None and all(x.encode() in data for x in (WORKFLOW, ROUTING))
 
 
+def advise_integration(authority):
+    legacy = b'Shared defaults are authoritative for agent routing'
+    if legacy in authority:
+        print('Advisory: AGENTS.md uses legacy routing language ("Shared defaults are authoritative for agent routing"). '
+              'Name the project-selected role pool and any role overrides. Shared model and effort pins apply '
+              'to shared roles, as defined in their TOMLs.', file=sys.stderr)
+
+
 def adoption(root, payload, lock):
     """Apply only a tested, exact-source migration. Preserve project-owned policies."""
     authority = read(root,'AGENTS.md')
@@ -223,9 +231,11 @@ def apply(args):
         bad = drift(root, lock)
         if bad:
             raise ValueError('Managed file drift (restore from Git or reconcile centrally):\n  ' + '\n  '.join(bad))
-        if not integrated(read(root,'AGENTS.md')):
+        authority = read(root, 'AGENTS.md')
+        if not integrated(authority):
             raise ValueError('Root AGENTS.md does not reference shared workflow and routing')
         validate_roles(root, {n:read(root,n) for n in lock['files']})
+        advise_integration(authority)
         print(f"Verified v{lock['version']} ({len(lock['files'])} managed files)")
         return
     if args.action == 'update' and not lock:
@@ -279,7 +289,8 @@ def apply(args):
     edits, allowed = adoption(root,payload,lock) if args.action != 'init' else ({},set())
     desired = {**payload, **seeds, **edits}
     validate_roles(root, payload, edits)
-    if not integrated(desired.get('AGENTS.md',read(root,'AGENTS.md'))):
+    authority = desired.get('AGENTS.md', read(root, 'AGENTS.md'))
+    if not integrated(authority):
         raise ValueError('Root AGENTS.md integration missing')
     backups = {}
     for n,data in desired.items():
@@ -305,6 +316,7 @@ def apply(args):
                 raise ValueError(f'Parent is not a directory: {parent}')
     print(f"{args.action}: {'v'+lock['version']+' -> ' if lock else ''}v{version} ({commit[:12]})")
     print(f'{sum(d is not None for d in changes.values())} writes, {sum(d is None for d in changes.values())} removals; {len(backups)} adoption collisions')
+    advise_integration(authority)
     if args.dry_run:
         for n,d in changes.items():
             print(('remove ' if d is None else 'write  ')+n)
