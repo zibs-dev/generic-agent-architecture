@@ -4,4 +4,4 @@ description: Use for UI/UX planning, implementation or review; not backend-only 
 ---
 # gaa-ui-quality
 
-Read project design and accessibility requirements. Use the locally installed Impeccable skill and project-approved integration instructions where available; load only relevant playbooks. Never run vendor launchers, network, hooks or agent registration without approval. If missing/unavailable, report that Impeccable checks did not run; perform manual review of hierarchy, accessibility, states, responsiveness and rendered behavior, and do not claim the required tool gate passed. See .framework/UI.md.
+Read project design and accessibility requirements. Follow the project's Impeccable policy and load only relevant playbooks. If a required tool check cannot run, report it and record any manual review separately. See .framework/UI.md for shared defaults.

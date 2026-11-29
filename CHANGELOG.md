@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Clarify project ownership of role selection, engineering skills and plan closure in the shared workflow and MMMS adoption.
+- Use GPT-6.1 Sol and Terra for the shared role pool and the profiled MMMS adoption. Role TOMLs hold the model pins.
+- Apply the same ownership rules on standard upgrades, including existing Sprint Poker and MMMS installs. Use project-owned plan archival and UI verification procedures.
+
 ## 1.2.0
 
 - Select exact-source adoption profiles for multiple projects. Add MMMS migration with project-owned model routing, role permissions, skills, quality gates and Impeccable integration.

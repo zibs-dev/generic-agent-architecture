@@ -4,4 +4,4 @@ description: Use to review and verify a change before declaring completion.
 ---
 # gaa-quality-gate
 
-Review integrated diff and acceptance. Run applicable project commands from the test strategy; record actual results, failures and skips. Include negative cases and security/UI checks as relevant. Use independent test-auditor for material acceptance risk. Verify the actual outcome, not just code presence. Follow project handoff and update progress only with verified facts.
+Review the integrated diff and acceptance. Follow the project test strategy and handoff. Reuse applicable evidence for the same diff and environment. Record actual results, failures and skips, including relevant negative cases and security or UI checks. For material acceptance risk use the project-designated independent test auditor or the shared test-auditor if the project uses the shared role pool. Update progress with verified facts.

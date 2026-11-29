@@ -8,6 +8,8 @@ python3 .framework/framework.py update --version latest
 
 No manual reconciliation for compatible, integrated projects. `latest` refuses implicit major-version changes. Restart Codex. Explicit version pins and `--dry-run` remain available. Failures leave the previous setup intact on ordinary errors; commit a baseline before running. Do not edit managed files.
 
+If `check` reports managed-file drift, review the diff and restore the listed files from the release commit recorded in `framework.lock` before updating. Exclude managed files from automatic formatting. Compatible upgrades leave project-owned instructions, role overrides and configuration in place.
+
 ## First adoption
 
 From the current trusted framework checkout:
@@ -18,7 +20,7 @@ python3 scripts/framework.py install --project <PROJECT_PATH> --repo <GIT_URL> -
 
 The installer selects a profile using the root instructions and validates the profiled source files before writing. It prints the backup location for replaced originals.
 
-- **MMMS** (`../mingming-management-system`). Use `--version v1.2.0` to pin the first release with the MMMS profile and omit `--with-impeccable` to keep the existing skill and hooks. Migration appends shared workflow references and preserves all 12 MMMS roles as project-owned `mmms-*` agents with their original instructions, sandbox modes, models and efforts. Root instructions route MMMS work to these aliases. Project configuration, canonical docs, skills and quality gates stay project-owned.
+- **MMMS** (`../mingming-management-system`). Omit `--with-impeccable` to keep the existing skill and hooks. Adoption preserves all 12 MMMS roles as project-owned `mmms-*` agents with their original instructions, sandbox modes and efforts. The updated profile moves legacy Terra pins to GPT-6.1 Terra and legacy Sol and Luna pins to GPT-6.1 Sol. After adoption, MMMS owns its controller config, role TOMLs and routing policy. Projects already adopted on v1.2.0 update these project-owned files in the MMMS checkout.
 - **Sprint Poker** (`../sprint-poker`). Migration keeps the project rules, role briefs, domain skills, configuration and Impeccable, and replaces legacy agent-system pointers. For the profiled v1.0.0 installation, use the current trusted checkout once with `python3 scripts/framework.py update --project ../sprint-poker --version latest`.
 
 Unknown legacy setups or changed profiled sources fail before writes. For one-time reconciliation in a clean branch, ask Codex:

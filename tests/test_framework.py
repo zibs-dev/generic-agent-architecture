@@ -87,19 +87,34 @@ class FrameworkTests(unittest.TestCase):
         backup = self.adoption_backup(output)
         original_roles = {n: d for n, d in before.items() if n.startswith('.codex/agents/')}
         self.assertEqual(len(original_roles), 12)
-        self.assertEqual(backup, {'AGENTS.md': before['AGENTS.md'], **original_roles})
+        config = '.codex/config.toml'
+        routing = 'docs/agent-system/01-Orchestration-Rules.md'
+        project_edits = {'AGENTS.md', config, routing}
+        self.assertEqual(backup, {name: before[name] for name in project_edits | original_roles.keys()})
+        model_upgrade = {
+            'gpt-5.6-sol': 'gpt-6.1-sol',
+            'gpt-5.6-terra': 'gpt-6.1-terra',
+            'gpt-5.6-luna': 'gpt-6.1-sol',
+        }
         for name, original in original_roles.items():
             alias = f'mmms-{Path(name).stem}'
             local = (app / f'.codex/agents/{alias}.toml').read_text()
             expected = tomllib.loads(original.decode())
             expected['name'] = alias
+            expected['model'] = model_upgrade[expected['model']]
             self.assertEqual(tomllib.loads(local), expected)
             self.assertEqual((app / name).read_bytes(), (ROOT / 'payload' / name).read_bytes())
         authority = (app / 'AGENTS.md').read_bytes()
         self.assertTrue(authority.startswith(before['AGENTS.md']))
         self.assertIn(b'mmms-test-auditor', authority[len(before['AGENTS.md']):])
         self.assertIn(b'docs/agent-system/01-Orchestration-Rules.md', authority)
-        for name in before.keys() - original_roles.keys() - {'AGENTS.md'}:
+        expected_config = tomllib.loads(before[config].decode())
+        expected_config['model'] = 'gpt-6.1-terra'
+        expected_config['agents']['default_subagent_model'] = 'gpt-6.1-terra'
+        self.assertEqual(tomllib.loads((app / config).read_text()), expected_config)
+        self.assertIn(b'.codex/agents/mmms-*.toml', (app / routing).read_bytes())
+        self.assertNotIn(b'GPT-5.6', (app / routing).read_bytes())
+        for name in before.keys() - original_roles.keys() - project_edits:
             self.assertEqual((app / name).read_bytes(), before[name], name)
         self.assertEqual(hook.stat().st_mode & 0o777, 0o755)
         installed = self.snapshot(app)
@@ -168,7 +183,7 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(framework.main(), 1)
         self.assertIn('simulated lock write failure', diagnostics.getvalue())
         self.assertEqual(self.snapshot(app), before)
-        self.assertEqual(len(self.snapshot(backup)), 13)
+        self.assertEqual(len(self.snapshot(backup)), 15)
 
     def test_real_sprint_poker_profile_still_applies(self):
         app = self.project_fixture('sprint-poker', 'legacy')

@@ -170,6 +170,9 @@ def adoption(root, payload, lock):
         raise ValueError('Ambiguous adoption profiles; project unchanged')
     profile = matches[0]
     preserved_roles = profile.get('preserve_roles', {})
+    role_models = profile.get('role_models', {})
+    if role_models.keys() - preserved_roles.keys():
+        raise ValueError('Adoption model changes require a preserved project role')
     for n,h in profile['sources'].items():
         old = read(root,n)
         # v1.0 adoption may already have installed the shared agents.
@@ -199,6 +202,14 @@ def adoption(root, payload, lock):
                                  f'name = "{name}"', original)
         if count != 1 or tomllib.loads(renamed)['name'] != name:
             raise ValueError(f'Cannot preserve adoption role: {source}')
+        if source in role_models:
+            model = role_models[source]
+            if not re.fullmatch(r'[a-z0-9][a-z0-9.-]*', model):
+                raise ValueError(f'Invalid adoption model: {source}')
+            updated, count = re.subn(r'(?m)^model = "[^"\n]+"$', f'model = "{model}"', renamed)
+            if count != 1 or tomllib.loads(updated).get('model') != model:
+                raise ValueError(f'Cannot migrate adoption model: {source}')
+            renamed = updated
         edits[target] = renamed.encode()
     return edits, allowed
 
