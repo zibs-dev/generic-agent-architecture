@@ -1,0 +1,43 @@
+{
+  "authority_sha256": "a6676a3e0656e5c044113ed48610cb1892d7f1c5ec5e9191dc9c566b66006b5c",
+  "sources": {
+    ".codex/agents/architect.toml": "6141c50d77fa114e69a6fee32a0fc6016bc6978413de915cdba92ef13c62ff15",
+    ".codex/agents/frontend.toml": "c3a85be5d270a7c16b29d4e3215758003e5d86d3c9474e583f79b4c18ca1b54f",
+    ".codex/agents/plan-checker.toml": "1dbb2ffac9b279716f136141a1cfeeedc9bcf47b1d0263da129504b9a9637d89",
+    ".codex/agents/documentation.toml": "911d4effa57c4e8c6e42643ecab6692c0d12a51407f3f3fe67484777554794a5",
+    ".codex/agents/reviewer.toml": "8d440a98386d5304d52c9c2a61e8c1625679ba98dd62de3e3624777e8e00e1fb",
+    ".codex/agents/worker.toml": "2be7e57fa04d5d9845d7bd72f566876be1e6614563446e44aeeb207a27a67f7d",
+    ".codex/agents/explorer.toml": "7b6a5710a21488b8b34440adb27fdd56537ed72bc13924128abfbb1d3e36bc67",
+    ".codex/agents/security-reviewer.toml": "c73e614206b395da1f40b98a142a51adea5d16a535bd393f0660333c2dcd7035",
+    ".codex/agents/docs-researcher.toml": "845d7ddf758f15d697be44a3857dbec9943e629e93547a593c3efb5dbd085867",
+    ".codex/agents/tester.toml": "96588b7e8bdf44780ed6b3629c2e2df8059ed0199c82b8b0c4e7f2efd329cd2f",
+    ".codex/agents/test-auditor.toml": "5ac0a592e13f341a0f4ad159852e48257c6cf4eb49d350ba7fe19046b04beb87",
+    ".codex/agents/backend.toml": "99ba62f454eeb0bfcda82e86a01f7b67341f3f4d76f9ddc208b18154bddfb773",
+    "docs/agents/frontend.md": "1b67aa5f9fe5a0e1cf708dc21959d7bdf73bf21488e7a62d3119c8cd047bcc43",
+    "docs/agents/documentation.md": "6368a205b6fb686f86850d9dc1040f0e43c872635461372e08918161b08de894",
+    "docs/agents/explorer.md": "dafad31be85a9161416fc9cd761f42ecedc383a4938f6b895901f2d84752a4f1",
+    "docs/agents/backend.md": "c7b4dd96b202ae6434ff595cd8a87c0fdb9604b5607104d0ab5321694a58939d",
+    "docs/agents/reviewer.md": "a1214fb37a647002107d3e2ede188fdc2716566b0b4e2fb13d0f4e45e78eaf15",
+    "docs/agents/tester.md": "1705bc0da994a12954371bf864dc0769976f5305d6a9cbeeb82aa0eb1f6a37e1",
+    "docs/agents/test-auditor.md": "7ffe0233bfcaf0ef9a72793ab04dac83b919c81db8e03709c5d5a58617b36deb",
+    "docs/agents/architect.md": "05bfccd5119774a1a65f3b1f5399263fe217250e78f9911b3b84086b96d44ca3",
+    "docs/agents/plan-checker.md": "ab04aa3e4d344fc858e7a41627452b508d1568d6820383a9cbc335d582d7814e",
+    "docs/agents/worker.md": "a0678c820215635383f288f23ec9e0e5d7a3c5488824b566c3294a063ba52cd0",
+    "docs/agents/docs-researcher.md": "4f5e8778ad5c5542be767a3a0498f05195badb7cb1fd7228aeda5ef145abf18f",
+    "docs/agents/security-reviewer.md": "0ee5816852bc8242dee784ffb2e67f39e01b4e39d4b967ea25a0a216e6e40ff3",
+    ".codex/skills/sprint-poker-engineering/SKILL.md": "8f18e1acb2a263a7253208d72fee2de693fd07de9c1ce2061d9fd5470e192432",
+    ".codex/skills/sprint-poker-quality-gate/SKILL.md": "7c7566a6ee2f82a47b5c1e03b436c3e5d0f4ff16f317709bc08972d4daa59b30",
+    "docs/rules/engineering-principles.md": "abbd4eaa36330137e5f248742f622150b90605755636e45234838eb3ed3c798c",
+    "docs/agent-system/IMPECCABLE.md": "83eef29eb2c3409ffff2565f204e079bdb00ae587d98cd08b9473c6e940f110f",
+    ".codex/config.toml": "438a8c0a6501f43f36c3d08e71402a630369b233809feecfaac23daa66d6d88a",
+    "docs/agent-system/MODEL-ROUTING.md": "8997f3cfad579bab0913724f3bc55931e92c1d3a637dd13f06011224b189aa46",
+    "docs/agent-system/README.md": "8121f3b82d06e1d448540ed5fc30be679cacf71e2c3266ec6dbd336440a82762",
+    ".codex/README.md": "91570d902fea0d7e91b07f008ec4da51793ce7d70e2d468e65ec40994ad7a788"
+  },
+  "append": "\n## Generic Agent Architecture integration\n\nRead `.framework/WORKFLOW.md` and `.framework/MODEL-ROUTING.md` before work. Shared defaults are authoritative for agent routing; all existing project constraints and stronger gates above remain binding. Read `docs/rules/engineering-principles.md` and the relevant project role brief in `docs/agents/` for domain-specific responsibilities and `docs/agent-system/IMPECCABLE.md` for material UI work. Use gaa-engineering and gaa-quality-gate alongside the project-specific engineering/quality skills. Read-only role constraints remain binding; stop on contradictions.\n",
+  "replace": {
+    "docs/agent-system/MODEL-ROUTING.md": "# Model routing\n\nShared defaults: [GAA model routing](../../.framework/MODEL-ROUTING.md). Project controller defaults and concurrency remain in `.codex/config.toml`. Historical activation evidence is not evidence for a new release.\n\nEscalate persistent hard design/security questions after a focused Sol investigation to the controller; consider a bounded Astra second opinion only if available and approved. Do not assume a spawn override defeats a pinned role. Compare accepted changes, missed defects, retries, latency and usage over real slices. Read-only is behavioral, not sandbox enforcement.\n",
+    ".codex/README.md": "# Codex agents\n\nRoles are supplied by the pinned `framework.lock`. Root `AGENTS.md` controls execution; [shared routing](../.framework/MODEL-ROUTING.md) defines defaults. Project role briefs and Impeccable rules remain under `docs/`. Restart Codex after upgrades.\n",
+    "docs/agent-system/README.md": "# Agent context\n\nFollow root `AGENTS.md`, [shared workflow](../../.framework/WORKFLOW.md), [project role briefs](../agents/), [model routing](MODEL-ROUTING.md), and [Impeccable integration](IMPECCABLE.md). Read only relevant context and preserve existing project gates.\n"
+  }
+}

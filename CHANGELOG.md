@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Single-command latest stable or explicit-tag upgrade; automatic pre/post structural verification.
+- Exact-source Sprint Poker adoption profile; preserve domain rules and refuse unknown collisions.
+- Central release quality policy; live behavioral validation still required before promotion.
+
 ## 1.0.0
 
 - Extract 12 Sprint Poker roles; add requirements, UI design, data, ML and DevOps specialists.

@@ -9,9 +9,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 LOCK = 'framework.lock'
 SELF = '.framework/framework.py'
+PROFILE = '.framework/migrations/sprint-poker.json'
+WORKFLOW = '.framework/WORKFLOW.md'
+ROUTING = '.framework/MODEL-ROUTING.md'
 VERSION_RE = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+\Z')
 
 
@@ -93,6 +97,89 @@ def drift(root, lock):
     return [n for n,h in lock['files'].items() if (data := read(root, n)) is None or sha(data) != h]
 
 
+def resolve_version(repo, requested):
+    if requested != 'latest':
+        version = requested.removeprefix('v')
+        if not VERSION_RE.fullmatch(version):
+            raise ValueError('Use a stable release: latest, 1.0.0 or v1.0.0')
+        return version
+    refs = git('ls-remote', '--tags', '--refs', '--', repo)
+    versions = [r.split('refs/tags/v', 1)[1] for r in refs.splitlines()
+                if 'refs/tags/v' in r and VERSION_RE.fullmatch(r.split('refs/tags/v', 1)[1])]
+    if not versions:
+        raise ValueError('No stable release tags')
+    return max(versions, key=lambda v: tuple(map(int, v.split('.'))))
+
+
+def validate_roles(root, payload):
+    roles = {}
+    for n, d in payload.items():
+        if n.startswith('.codex/agents/') and n.endswith('.toml'):
+            a = tomllib.loads(d.decode())
+            if a.get('name') != PurePosixPath(n).stem or not all(isinstance(a.get(k), str) and a[k].strip() for k in ('name','description','developer_instructions','model','model_reasoning_effort')):
+                raise ValueError(f'Invalid agent: {n}')
+            if 'AGENTS.md' not in a['developer_instructions']:
+                raise ValueError(f'Agent missing project authority: {n}')
+            roles[a['name']] = n
+        if n.startswith('.agents/skills/gaa-') and n.endswith('/SKILL.md'):
+            if not d.decode().startswith(f'---\nname: {PurePosixPath(n).parent.name}\ndescription: '):
+                raise ValueError(f'Invalid skill: {n}')
+    required = {'architect','backend','frontend','worker','reviewer','security-reviewer','plan-checker','test-auditor','tester','explorer','documentation','docs-researcher','requirements-analyst','ui-designer','data-engineer','ml-engineer','devops'}
+    if not required <= roles.keys():
+        raise ValueError('Missing baseline agents: ' + ', '.join(sorted(required - roles.keys())))
+    for n in ('WORKFLOW.md','MODEL-ROUTING.md','DOCUMENTATION.md','UI.md'):
+        if not payload.get('.framework/'+n):
+            raise ValueError(f'Missing shared policy: {n}')
+    for name in ('engineering','quality-gate','debugging','architecture','ui-quality'):
+        if not payload.get(f'.agents/skills/gaa-{name}/SKILL.md'):
+            raise ValueError(f'Missing baseline skill: {name}')
+    directory = safe(root, '.codex/agents')
+    if directory.exists():
+        for path in directory.glob('*.toml'):
+            n = path.relative_to(root).as_posix()
+            if n in payload:
+                continue
+            a = tomllib.loads(read(root,n).decode())
+            name = a.get('name')
+            if not isinstance(name,str) or not name or name in roles:
+                raise ValueError(f'Invalid or duplicate local agent: {n}')
+            roles[name] = n
+
+
+def integrated(data):
+    return data is not None and all(x.encode() in data for x in (WORKFLOW, ROUTING))
+
+
+def adoption(root, payload, lock):
+    """Apply only a tested, exact-source migration. Preserve project-owned policies."""
+    authority = read(root,'AGENTS.md')
+    if authority is None:
+        return {}, set()
+    profile = json.loads(payload[PROFILE]) if PROFILE in payload else None
+    # An integrated project's files are never rewritten on ordinary upgrades.
+    if integrated(authority) and lock:
+        return {}, set()
+    collisions = {n for n,d in payload.items() if not (lock and n in lock['files']) and (old := read(root,n)) is not None and old != d}
+    if integrated(authority) and not collisions:
+        return {}, set()
+    if not profile or sha(authority) != profile['authority_sha256']:
+        raise ValueError('No matching tested adoption profile. Project unchanged. See MIGRATION.md for one-time automated reconciliation.')
+    for n,h in profile['sources'].items():
+        old = read(root,n)
+        # v1.0 adoption may already have installed the shared agents.
+        if lock and n in lock['files']:
+            continue
+        if old is None or sha(old) != h:
+            raise ValueError(f'Adoption profile mismatch: {n}; project unchanged')
+    allowed = set(profile['sources']) & collisions
+    if collisions - allowed:
+        raise ValueError('Unrecognised adoption collision: ' + ', '.join(sorted(collisions - allowed)))
+    edits = {'AGENTS.md': authority + profile['append'].encode()}
+    for n, text in profile['replace'].items():
+        edits[n] = text.encode()
+    return edits, allowed
+
+
 def apply(args):
     root = Path(args.project).expanduser().resolve()
     lock = load_lock(root)
@@ -102,6 +189,9 @@ def apply(args):
         bad = drift(root, lock)
         if bad:
             raise ValueError('Managed file drift (restore from Git or reconcile centrally):\n  ' + '\n  '.join(bad))
+        if not integrated(read(root,'AGENTS.md')):
+            raise ValueError('Root AGENTS.md does not reference shared workflow and routing')
+        validate_roles(root, {n:read(root,n) for n in lock['files']})
         print(f"Verified v{lock['version']} ({len(lock['files'])} managed files)")
         return
     if args.action == 'update' and not lock:
@@ -123,9 +213,9 @@ def apply(args):
     local = Path(repo).expanduser()
     if local.exists():
         repo = str(local.resolve())
-    version = args.version
-    if not VERSION_RE.fullmatch(version):
-        raise ValueError('Use a semantic version such as 1.0.0 (without v)')
+    version = resolve_version(repo,args.version)
+    if lock and args.version == 'latest' and version.split('.')[0] != lock['version'].split('.')[0]:
+        raise ValueError('Latest tag changes the major version; use its documented migration and an explicit tag')
     if args.adopt_existing and (lock or args.action != 'install'):
         raise ValueError('--adopt-existing is only for first install into an existing project')
     ui = args.with_impeccable or bool(lock and lock.get('with_impeccable'))
@@ -152,12 +242,16 @@ def apply(args):
         if args.action == 'install' and read(root,'.codex/config.toml') is None:
             seeds['.codex/config.toml'] = (source/'templates/.codex/config.toml').read_bytes()
     old = lock['files'] if lock else {}
-    desired = {**payload, **seeds}
+    validate_roles(root,payload)
+    edits, allowed = adoption(root,payload,lock) if args.action != 'init' else ({},set())
+    desired = {**payload, **seeds, **edits}
+    if not integrated(desired.get('AGENTS.md',read(root,'AGENTS.md'))):
+        raise ValueError('Root AGENTS.md integration missing')
     backups = {}
     for n,data in desired.items():
         previous = read(root,n)
         if n not in old and previous is not None and previous != data:
-            if not (args.adopt_existing and n in payload and n.startswith(('.codex/agents/','.agents/skills/'))):
+            if n not in allowed and n not in edits:
                 raise ValueError(f'Unmanaged collision: {n}; preserve or reconcile before installing')
             backups[n] = previous
     # Check all paths (including parents) before mutation.
@@ -186,20 +280,22 @@ def apply(args):
         backup_dir = Path(tempfile.mkdtemp(prefix='gaa-adoption-'))
         for n,d in backups.items():
             write(backup_dir,n,d)
-        print(f'Original colliding files backed up to {backup_dir}; keep until reviewed.')
+        print(f'Original colliding files backed up to {backup_dir}; retain for recovery.')
     originals = {n:read(root,n) for n in changes}
     done = []
     try:
         for n,d in changes.items():
             write(root,n,d)
             done.append(n)
+        if drift(root,new_lock) or not integrated(read(root,'AGENTS.md')):
+            raise ValueError('Post-install integrity verification failed')
+        validate_roles(root,{n:read(root,n) for n in new_lock['files']})
     except Exception:
         for n in reversed(done):
             write(root,n,originals[n])
         raise
-    print('Done. Review git diff/status, then restart Codex in the trusted project. No commit or push performed.')
-    if args.action == 'install':
-        print('Existing AGENTS.md/docs preserved: integrate .framework/WORKFLOW.md and reconcile legacy agents/skills before use.')
+    print('PASS: release, agent/skill structure, project integration and managed checksums verified.')
+    print('Restart Codex to activate. Live agent behavior is not verified by this script. No commit or push performed.')
 
 
 def main():
@@ -210,10 +306,10 @@ def main():
         cmd.add_argument('--project',default='.')
         if action != 'check':
             cmd.add_argument('--repo',help='Trusted Git URL or local release repository')
-            cmd.add_argument('--version',required=True,help='Exact release version without v')
+            cmd.add_argument('--version',default='latest',help='Latest stable tag or explicit version')
             cmd.add_argument('--dry-run',action='store_true')
             cmd.add_argument('--with-impeccable',action='store_true',help='Opt into managed pinned vendor skill')
-            cmd.add_argument('--adopt-existing',action='store_true',help='Explicit first-install replacement of colliding role/skill files (backup created)')
+            cmd.add_argument('--adopt-existing',action='store_true',help='Legacy flag; only tested adoption profiles may replace collisions')
     try:
         apply(parser.parse_args())
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
