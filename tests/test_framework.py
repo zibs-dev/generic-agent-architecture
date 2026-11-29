@@ -242,6 +242,29 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn('Integration reconciliation conflict: docs/agents/reviewer.md', output)
         self.assertEqual(self.snapshot(app), before)
 
+    def test_sprint_poker_upgrade_adds_mandatory_routing_reference(self):
+        app = self.project_fixture('sprint-poker', 'routing-reference')
+        self.adoption_backup(self.call(app, 'install', *self.install_args()))
+        authority = app / 'AGENTS.md'
+        current = authority.read_bytes()
+        requirement = b'Read `docs/agent-system/MODEL-ROUTING.md` before selecting or accepting delegated work. '
+        self.assertIn(requirement, current)
+        profile = json.loads((ROOT / 'payload/.framework/reconciliations/sprint-poker.json').read_text())
+        patch = profile['documents']['AGENTS.md']
+        legacy = current.replace(patch['after'].encode(), patch['before'][-1].encode())
+        self.assertNotEqual(legacy, current)
+        authority.write_bytes(legacy)
+        before = self.snapshot(app)
+        self.assertIn('integration reconciliation pending for AGENTS.md', self.call(app, 'check', installed=True))
+        output = self.call(app, 'update', installed=True)
+        self.assertEqual(self.adoption_backup(output), {'AGENTS.md': legacy})
+        installed = self.snapshot(app)
+        self.assertEqual(installed['AGENTS.md'], current)
+        lock = json.loads(installed['framework.lock'])
+        for name in before.keys() - lock['files'].keys() - {'AGENTS.md', 'framework.lock'}:
+            self.assertEqual(installed[name], before[name], name)
+        self.assertNotIn('Advisory:', self.call(app, 'check', installed=True))
+
     def test_agent_and_skill_schema(self):
         agents = sorted((ROOT/'payload/.codex/agents').glob('*.toml'))
         self.assertGreaterEqual(len(agents),17)

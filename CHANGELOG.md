@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5
+
+- Require Sprint Poker agents to read the project routing policy before selecting or accepting delegated work.
+
 ## 1.2.4
 
 - Complete Sprint Poker policy reconciliation for read-only briefs, state and reconnect routing, and the existing dependency audit gate.
