@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.12
+
+- Require exact instruction-hash coverage of declared project roles in strict contract checks.
+
 ## 1.2.11
 
 - Add an opt-in strict project-role contract check that fails on declared role drift or missing instruction hashes.

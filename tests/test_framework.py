@@ -227,16 +227,26 @@ class FrameworkTests(unittest.TestCase):
         self.adoption_backup(self.call(app, 'install', *self.install_args()))
         self.assertIn('instruction hashes: not configured (optional)', self.call(app, 'check', installed=True))
         output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
-        self.assertIn('strict checks require at least one role hash', output)
+        self.assertIn('missing project role instruction hashes', output)
         path = app / '.codex/agents/mmms-reviewer.toml'
         original = path.read_text()
         instructions = tomllib.loads(original)['developer_instructions']
         digest = hashlib.sha256(instructions.encode()).hexdigest()
-        (app / '.codex/gaa-role-contract.json').write_text(json.dumps({'mmms-reviewer': digest}))
+        contract = app / '.codex/gaa-role-contract.json'
+        contract.write_text(json.dumps({'mmms-reviewer': digest}))
         output = self.call(app, 'check', installed=True)
         self.assertIn('instruction hashes: 1 configured role(s)', output)
         self.assertNotIn('Advisory:', output)
+        output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
+        self.assertIn('mmms-plan-checker', output)
+        hashes = {p.stem: hashlib.sha256(tomllib.loads(p.read_text())['developer_instructions'].encode()).hexdigest()
+                  for p in (app / '.codex/agents').glob('mmms-*.toml')}
+        contract.write_text(json.dumps(hashes))
         self.call(app, 'check', '--strict-project-contract', installed=True)
+        contract.write_text(json.dumps({**hashes, 'unexpected': digest}))
+        output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
+        self.assertIn('unexpected project role instruction hashes', output)
+        contract.write_text(json.dumps(hashes))
         path.write_text(original.replace('Read AGENTS.md', 'Read only AGENTS.md', 1))
         before = self.snapshot(app)
         self.assertIn('project role instructions differ', self.call(app, 'check', installed=True))

@@ -196,42 +196,54 @@ def reconcile(root, payload, edits, managed_before=()):
             edits[name] = original.replace(matches[0], after, 1)
 
 
-def project_role_findings(root, authority, payload):
+def expected_project_roles(authority, payload):
     for name, data in payload.items():
         if PurePosixPath(name).parent.as_posix() != '.framework/project-contracts' or not name.endswith('.json'):
             continue
         contract = json.loads(data)
         if authority.splitlines()[0] != contract['heading'].encode():
             continue
-        for role, expected in contract['roles'].items():
-            path = f'.codex/agents/{role}.toml'
-            source = read(root, path)
-            if source is None:
-                yield f'project role missing: {path}'
-                continue
-            settings = tomllib.loads(source.decode())
-            for key, value in expected.items():
-                if settings.get(key) != value:
-                    yield f'project role {path}: {key} expected {value!r}, found {settings.get(key)!r}'
+        yield from contract['roles'].items()
 
 
-def project_instruction_findings(root, strict):
+def project_role_findings(root, roles):
+    for role, expected in roles.items():
+        path = f'.codex/agents/{role}.toml'
+        source = read(root, path)
+        if source is None:
+            yield f'project role missing: {path}'
+            continue
+        settings = tomllib.loads(source.decode())
+        for key, value in expected.items():
+            if settings.get(key) != value:
+                yield f'project role {path}: {key} expected {value!r}, found {settings.get(key)!r}'
+
+
+def project_instruction_findings(root, strict, roles):
     path = '.codex/gaa-role-contract.json'
     source = read(root, path)
     if source is None:
         print('Project role instruction hashes: not configured (optional).')
-        if strict:
-            yield f'strict checks require at least one role hash in {path}'
-        return
-    hashes = json.loads(source)
+        hashes = {}
+    else:
+        hashes = json.loads(source)
     if not isinstance(hashes, dict) or not all(
             re.fullmatch(r'[a-zA-Z0-9_-]+', role)
             and isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
             for role, digest in hashes.items()):
         raise ValueError(f'Invalid project role instruction contract: {path}')
-    print(f'Project role instruction hashes: {len(hashes)} configured role(s).')
-    if strict and not hashes:
-        yield f'strict checks require at least one role hash in {path}'
+    if source is not None:
+        print(f'Project role instruction hashes: {len(hashes)} configured role(s).')
+    if strict:
+        if roles:
+            missing = roles.keys() - hashes.keys()
+            unexpected = hashes.keys() - roles.keys()
+            if missing:
+                yield f'missing project role instruction hashes in {path}: {", ".join(sorted(missing))}'
+            if unexpected:
+                yield f'unexpected project role instruction hashes in {path}: {", ".join(sorted(unexpected))}'
+        elif not hashes:
+            yield f'strict checks require at least one role hash in {path}'
     for role, expected in hashes.items():
         role_path = f'.codex/agents/{role}.toml'
         data = read(root, role_path)
@@ -328,8 +340,9 @@ def apply(args):
             print(f"Advisory: integration reconciliation pending for {', '.join(sorted(pending))}. "
                   f"Run update --version {lock['version']} with this launcher.", file=sys.stderr)
         advise_integration(authority)
-        findings = [*project_role_findings(root, authority, payload),
-                    *project_instruction_findings(root, args.strict_project_contract)]
+        roles = dict(expected_project_roles(authority, payload))
+        findings = [*project_role_findings(root, roles),
+                    *project_instruction_findings(root, args.strict_project_contract, roles)]
         for finding in findings:
             print(f"{'Contract failure' if args.strict_project_contract else 'Advisory'}: {finding}", file=sys.stderr)
         print(f"Verified v{lock['version']} ({len(lock['files'])} managed files). "
