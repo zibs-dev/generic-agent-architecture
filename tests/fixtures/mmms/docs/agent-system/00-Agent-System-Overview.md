@@ -1,3 +1,40 @@
+```mermaid
+flowchart TD
+    U[Parent / Product Owner] --> P[Primary Codex Orchestrator]
+
+    P --> C{Quick or full mode?}
+    C -->|Full| E[Built-in Explorer]
+    C -->|Full| A[Architect]
+    C -->|Full| D[Docs Researcher]
+    C -->|Quick| W
+
+    E --> PLAN[Execution Plan]
+    A --> PLAN
+    D --> PLAN
+
+    PLAN --> PC[Plan Checker]
+    PC --> W[Built-in Worker]
+    W --> G[Deterministic Quality Gates]
+
+    G --> T[Test Auditor]
+    G --> R[Reviewer]
+    G --> S{Security-sensitive change?}
+
+    S -->|Yes| SR[Security Reviewer]
+    S -->|No| H[Human Review]
+
+    T --> FIX{Blocking findings?}
+    R --> FIX
+    SR --> FIX
+
+    FIX -->|Yes| W
+    FIX -->|No| H
+
+    H --> M[Merge]
+    M --> DEP{Production deployment approved?}
+    DEP -->|Yes| PROD[Deploy]
+```
+
 ## Roles
 
 | Role | Type | Writes application code? | Primary responsibility |

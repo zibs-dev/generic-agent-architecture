@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.8
+
+- Preserve MMMS's required Docker prune, rebuild, seed, and test-data handoff, and reconcile shared skill, role, and evidence-reuse guidance.
+- Report missing MMMS roles and drift from their declared model, effort, and sandbox settings during integrity checks.
+
 ## 1.2.7
 
 - Clarify authorized remediation ownership, destructive handoff scope, and verification after blocking UI findings.

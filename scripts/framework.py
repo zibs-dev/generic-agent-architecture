@@ -158,7 +158,7 @@ def advise_integration(authority):
               'to shared roles, as defined in their TOMLs.', file=sys.stderr)
 
 
-def reconcile(root, payload, edits):
+def reconcile(root, payload, edits, managed_before=()):
     """Apply release-defined policy edits to recognized integration text only."""
     authority = edits.get('AGENTS.md', read(root, 'AGENTS.md'))
     if not integrated(authority):
@@ -178,7 +178,10 @@ def reconcile(root, payload, edits):
             parts = PurePosixPath(name).parts
             project_skill = (len(parts) == 4 and parts[:2] == ('.codex', 'skills')
                              and parts[-1] == 'SKILL.md')
-            if name != 'AGENTS.md' and not (name.startswith('docs/') and name.endswith('.md')) and not project_skill:
+            project_role = (len(parts) == 3 and parts[:2] == ('.codex', 'agents')
+                            and name.endswith('.toml') and name not in payload and name not in managed_before)
+            if not (name == 'AGENTS.md' or name.startswith('docs/') and name.endswith('.md')
+                    or project_skill or project_role):
                 raise ValueError(f'Invalid integration reconciliation path: {name}')
             original = originals[name]
             before = [text.encode() for text in patch['before']]
@@ -191,6 +194,26 @@ def reconcile(root, payload, edits):
             if len(matches) != 1 or original.count(matches[0]) != 1 or after in original:
                 raise ValueError(f'Integration reconciliation conflict: {name}; expected known policy text')
             edits[name] = original.replace(matches[0], after, 1)
+
+
+def advise_project_roles(root, authority, payload):
+    for name, data in payload.items():
+        if PurePosixPath(name).parent.as_posix() != '.framework/project-contracts' or not name.endswith('.json'):
+            continue
+        contract = json.loads(data)
+        if authority.splitlines()[0] != contract['heading'].encode():
+            continue
+        for role, expected in contract['roles'].items():
+            path = f'.codex/agents/{role}.toml'
+            source = read(root, path)
+            if source is None:
+                print(f'Advisory: project role missing: {path}', file=sys.stderr)
+                continue
+            settings = tomllib.loads(source.decode())
+            for key, value in expected.items():
+                if settings.get(key) != value:
+                    print(f'Advisory: project role {path}: {key} expected {value!r}, '
+                          f'found {settings.get(key)!r}', file=sys.stderr)
 
 
 def adoption(root, payload, lock):
@@ -278,6 +301,7 @@ def apply(args):
             print(f"Advisory: integration reconciliation pending for {', '.join(sorted(pending))}. "
                   f"Run update --version {lock['version']} with this launcher.", file=sys.stderr)
         advise_integration(authority)
+        advise_project_roles(root, authority, payload)
         print(f"Verified v{lock['version']} ({len(lock['files'])} managed files)")
         return
     if args.action == 'update' and not lock:
@@ -330,7 +354,7 @@ def apply(args):
     old = lock['files'] if lock else {}
     edits, allowed = adoption(root,payload,lock) if args.action != 'init' else ({},set())
     if args.action != 'init':
-        reconcile(root, payload, edits)
+        reconcile(root, payload, edits, old)
     desired = {**payload, **seeds, **edits}
     validate_roles(root, payload, edits)
     authority = desired.get('AGENTS.md', read(root, 'AGENTS.md'))

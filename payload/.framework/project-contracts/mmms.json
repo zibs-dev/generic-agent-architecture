@@ -1,0 +1,77 @@
+{
+  "heading": "# Ming Ming Management System — Codex Instructions",
+  "roles": {
+    "mmms-architect": {
+      "name": "mmms-architect",
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "high",
+      "sandbox_mode": "read-only"
+    },
+    "mmms-backend": {
+      "name": "mmms-backend",
+      "model": "gpt-6.1-terra",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "workspace-write"
+    },
+    "mmms-docs-researcher": {
+      "name": "mmms-docs-researcher",
+      "model": "gpt-6.1-terra",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "read-only"
+    },
+    "mmms-documentation": {
+      "name": "mmms-documentation",
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "low",
+      "sandbox_mode": "workspace-write"
+    },
+    "mmms-explorer": {
+      "name": "mmms-explorer",
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "read-only"
+    },
+    "mmms-frontend": {
+      "name": "mmms-frontend",
+      "model": "gpt-6.1-terra",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "workspace-write"
+    },
+    "mmms-plan-checker": {
+      "name": "mmms-plan-checker",
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "read-only"
+    },
+    "mmms-reviewer": {
+      "name": "mmms-reviewer",
+      "model": "gpt-6.1-terra",
+      "model_reasoning_effort": "high",
+      "sandbox_mode": "read-only"
+    },
+    "mmms-security-reviewer": {
+      "name": "mmms-security-reviewer",
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "high",
+      "sandbox_mode": "read-only"
+    },
+    "mmms-test-auditor": {
+      "name": "mmms-test-auditor",
+      "model": "gpt-6.1-terra",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "workspace-write"
+    },
+    "mmms-tester": {
+      "name": "mmms-tester",
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "workspace-write"
+    },
+    "mmms-worker": {
+      "name": "mmms-worker",
+      "model": "gpt-6.1-terra",
+      "model_reasoning_effort": "medium",
+      "sandbox_mode": "workspace-write"
+    }
+  }
+}

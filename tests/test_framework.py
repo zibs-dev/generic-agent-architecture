@@ -91,6 +91,7 @@ class FrameworkTests(unittest.TestCase):
         routing = 'docs/agent-system/01-Orchestration-Rules.md'
         project_edits = {'AGENTS.md', config, routing, 'docs/rules/testing-rules.md',
                          'docs/agent-system/00-Agent-System-Overview.md',
+                         'docs/workstreams/foundation.md',
                          '.codex/skills/mingming-engineering/SKILL.md'}
         self.assertEqual(backup, {name: before[name] for name in project_edits | original_roles.keys()})
         model_upgrade = {
@@ -104,7 +105,14 @@ class FrameworkTests(unittest.TestCase):
             expected = tomllib.loads(original.decode())
             expected['name'] = alias
             expected['model'] = model_upgrade[expected['model']]
-            self.assertEqual(tomllib.loads(local), expected)
+            actual = tomllib.loads(local)
+            if alias == 'mmms-test-auditor':
+                self.assertIn('Reuse verified applicable results', actual['developer_instructions'])
+                profile = json.loads((ROOT / 'payload/.framework/reconciliations/mmms.json').read_text())
+                patch = profile['documents']['.codex/agents/mmms-test-auditor.toml']
+                expected['developer_instructions'] = expected['developer_instructions'].replace(
+                    patch['before'][0], patch['after'])
+            self.assertEqual(actual, expected)
             self.assertEqual((app / name).read_bytes(), (ROOT / 'payload' / name).read_bytes())
         authority = (app / 'AGENTS.md').read_bytes()
         self.assertTrue(authority.startswith(before['AGENTS.md']))
@@ -118,7 +126,11 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn(b'GPT-5.6', (app / routing).read_bytes())
         self.assertIn(b'from the actual configured role', (app / routing).read_bytes())
         self.assertIn(b'.framework/UI.md', authority)
-        self.assertIn(b'only the verified MMMS services', (app / 'docs/rules/testing-rules.md').read_bytes())
+        handoff = (app / 'docs/rules/testing-rules.md').read_bytes()
+        for step in (b'stop all local Docker containers', b'docker system prune', b'recreate',
+                     b'seed canonical categories', b'populate only deterministic', b'explicit user authorization'):
+            self.assertIn(step, handoff)
+        self.assertIn(b'Use gaa-engineering and gaa-quality-gate alongside', authority)
         self.assertIn(b'project-owned `mmms-*`', (app / 'docs/agent-system/00-Agent-System-Overview.md').read_bytes())
         self.assertIn(b'docs/exec-plans/active/', (app / '.codex/skills/mingming-engineering/SKILL.md').read_bytes())
         for name in before.keys() - original_roles.keys() - project_edits:
@@ -190,7 +202,21 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(framework.main(), 1)
         self.assertIn('simulated lock write failure', diagnostics.getvalue())
         self.assertEqual(self.snapshot(app), before)
-        self.assertEqual(len(self.snapshot(backup)), 18)
+        self.assertEqual(len(self.snapshot(backup)), 19)
+
+    def test_mmms_role_contract_reports_missing_role_and_sandbox_drift(self):
+        app = self.project_fixture('mmms', 'role-contract')
+        self.adoption_backup(self.call(app, 'install', *self.install_args()))
+        self.assertNotIn('Advisory:', self.call(app, 'check', installed=True))
+        (app / '.codex/agents/mmms-reviewer.toml').unlink()
+        auditor = app / '.codex/agents/mmms-test-auditor.toml'
+        auditor.write_text(auditor.read_text().replace('sandbox_mode = "workspace-write"',
+                                                       'sandbox_mode = "read-only"'))
+        before = self.snapshot(app)
+        output = self.call(app, 'check', installed=True)
+        self.assertIn('project role missing: .codex/agents/mmms-reviewer.toml', output)
+        self.assertIn("sandbox_mode expected 'workspace-write', found 'read-only'", output)
+        self.assertEqual(self.snapshot(app), before)
 
     def test_real_sprint_poker_profile_still_applies(self):
         app = self.project_fixture('sprint-poker', 'legacy')
