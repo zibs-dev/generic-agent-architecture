@@ -175,7 +175,10 @@ def reconcile(root, payload, edits):
                    for name, patch in documents.items()):
             continue
         for name, patch in documents.items():
-            if name != 'AGENTS.md' and not (name.startswith('docs/') and name.endswith('.md')):
+            parts = PurePosixPath(name).parts
+            project_skill = (len(parts) == 4 and parts[:2] == ('.codex', 'skills')
+                             and parts[-1] == 'SKILL.md')
+            if name != 'AGENTS.md' and not (name.startswith('docs/') and name.endswith('.md')) and not project_skill:
                 raise ValueError(f'Invalid integration reconciliation path: {name}')
             original = originals[name]
             before = [text.encode() for text in patch['before']]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.7
+
+- Clarify authorized remediation ownership, destructive handoff scope, and verification after blocking UI findings.
+- Reconcile known MMMS integration passages for local Docker handoff, role escalation, and canonical engineering references.
+
 ## 1.2.6
 
 - Clarify Sprint Poker's Impeccable scan applicability, finding disposition, and fallback evidence through the existing policy reconciliation.

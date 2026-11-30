@@ -89,7 +89,9 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(len(original_roles), 12)
         config = '.codex/config.toml'
         routing = 'docs/agent-system/01-Orchestration-Rules.md'
-        project_edits = {'AGENTS.md', config, routing}
+        project_edits = {'AGENTS.md', config, routing, 'docs/rules/testing-rules.md',
+                         'docs/agent-system/00-Agent-System-Overview.md',
+                         '.codex/skills/mingming-engineering/SKILL.md'}
         self.assertEqual(backup, {name: before[name] for name in project_edits | original_roles.keys()})
         model_upgrade = {
             'gpt-5.6-sol': 'gpt-6.1-sol',
@@ -114,6 +116,11 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(tomllib.loads((app / config).read_text()), expected_config)
         self.assertIn(b'.codex/agents/mmms-*.toml', (app / routing).read_bytes())
         self.assertNotIn(b'GPT-5.6', (app / routing).read_bytes())
+        self.assertIn(b'from the actual configured role', (app / routing).read_bytes())
+        self.assertIn(b'.framework/UI.md', authority)
+        self.assertIn(b'only the verified MMMS services', (app / 'docs/rules/testing-rules.md').read_bytes())
+        self.assertIn(b'project-owned `mmms-*`', (app / 'docs/agent-system/00-Agent-System-Overview.md').read_bytes())
+        self.assertIn(b'docs/exec-plans/active/', (app / '.codex/skills/mingming-engineering/SKILL.md').read_bytes())
         for name in before.keys() - original_roles.keys() - project_edits:
             self.assertEqual((app / name).read_bytes(), before[name], name)
         self.assertEqual(hook.stat().st_mode & 0o777, 0o755)
@@ -183,7 +190,7 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(framework.main(), 1)
         self.assertIn('simulated lock write failure', diagnostics.getvalue())
         self.assertEqual(self.snapshot(app), before)
-        self.assertEqual(len(self.snapshot(backup)), 15)
+        self.assertEqual(len(self.snapshot(backup)), 18)
 
     def test_real_sprint_poker_profile_still_applies(self):
         app = self.project_fixture('sprint-poker', 'legacy')

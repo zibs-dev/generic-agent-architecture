@@ -10,6 +10,10 @@ No manual reconciliation for compatible, integrated projects. `latest` refuses i
 
 If `check` reports managed-file drift, review the diff and restore the listed files from the release commit recorded in `framework.lock` before updating. Exclude managed files from automatic formatting. Compatible upgrades preserve project-owned instructions, role overrides and configuration except for documented, exact-text reconciliations.
 
+### MMMS policy reconciliation in v1.2.7
+
+Run `python3 scripts/framework.py update --project ../mingming-management-system --version v1.2.7` once from the new trusted GAA checkout. The v1.2.6 launcher cannot reconcile the project-owned engineering skill. The new launcher backs up the known policy passages and stops before writing on a conflict. Later compatible updates use the installed launcher.
+
 ### Sprint Poker routing reconciliation in v1.2.3
 
 Use the trusted v1.2.3 framework checkout to run this upgrade once:
