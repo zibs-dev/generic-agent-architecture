@@ -226,6 +226,8 @@ class FrameworkTests(unittest.TestCase):
         app = self.project_fixture('mmms', 'instruction-contract')
         self.adoption_backup(self.call(app, 'install', *self.install_args()))
         self.assertIn('instruction hashes: not configured (optional)', self.call(app, 'check', installed=True))
+        output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
+        self.assertIn('strict checks require at least one role hash', output)
         path = app / '.codex/agents/mmms-reviewer.toml'
         original = path.read_text()
         instructions = tomllib.loads(original)['developer_instructions']
@@ -234,9 +236,13 @@ class FrameworkTests(unittest.TestCase):
         output = self.call(app, 'check', installed=True)
         self.assertIn('instruction hashes: 1 configured role(s)', output)
         self.assertNotIn('Advisory:', output)
+        self.call(app, 'check', '--strict-project-contract', installed=True)
         path.write_text(original.replace('Read AGENTS.md', 'Read only AGENTS.md', 1))
         before = self.snapshot(app)
         self.assertIn('project role instructions differ', self.call(app, 'check', installed=True))
+        output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
+        self.assertIn('Contract failure: project role instructions differ', output)
+        self.assertIn('runtime enforcement is unverified', output)
         self.assertEqual(self.snapshot(app), before)
 
     def test_real_sprint_poker_profile_still_applies(self):

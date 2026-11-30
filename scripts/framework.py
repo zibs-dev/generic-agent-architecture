@@ -196,7 +196,7 @@ def reconcile(root, payload, edits, managed_before=()):
             edits[name] = original.replace(matches[0], after, 1)
 
 
-def advise_project_roles(root, authority, payload):
+def project_role_findings(root, authority, payload):
     for name, data in payload.items():
         if PurePosixPath(name).parent.as_posix() != '.framework/project-contracts' or not name.endswith('.json'):
             continue
@@ -207,20 +207,21 @@ def advise_project_roles(root, authority, payload):
             path = f'.codex/agents/{role}.toml'
             source = read(root, path)
             if source is None:
-                print(f'Advisory: project role missing: {path}', file=sys.stderr)
+                yield f'project role missing: {path}'
                 continue
             settings = tomllib.loads(source.decode())
             for key, value in expected.items():
                 if settings.get(key) != value:
-                    print(f'Advisory: project role {path}: {key} expected {value!r}, '
-                          f'found {settings.get(key)!r}', file=sys.stderr)
+                    yield f'project role {path}: {key} expected {value!r}, found {settings.get(key)!r}'
 
 
-def advise_project_instructions(root):
+def project_instruction_findings(root, strict):
     path = '.codex/gaa-role-contract.json'
     source = read(root, path)
     if source is None:
         print('Project role instruction hashes: not configured (optional).')
+        if strict:
+            yield f'strict checks require at least one role hash in {path}'
         return
     hashes = json.loads(source)
     if not isinstance(hashes, dict) or not all(
@@ -228,16 +229,18 @@ def advise_project_instructions(root):
             and isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
             for role, digest in hashes.items()):
         raise ValueError(f'Invalid project role instruction contract: {path}')
+    print(f'Project role instruction hashes: {len(hashes)} configured role(s).')
+    if strict and not hashes:
+        yield f'strict checks require at least one role hash in {path}'
     for role, expected in hashes.items():
         role_path = f'.codex/agents/{role}.toml'
         data = read(root, role_path)
         if data is None:
-            print(f'Advisory: instruction contract role missing: {role_path}', file=sys.stderr)
+            yield f'instruction contract role missing: {role_path}'
             continue
         instructions = tomllib.loads(data.decode()).get('developer_instructions')
         if not isinstance(instructions, str) or sha(instructions.encode()) != expected:
-            print(f'Advisory: project role instructions differ from {path}: {role_path}', file=sys.stderr)
-    print(f'Project role instruction hashes: {len(hashes)} configured role(s).')
+            yield f'project role instructions differ from {path}: {role_path}'
 
 
 def adoption(root, payload, lock):
@@ -325,10 +328,14 @@ def apply(args):
             print(f"Advisory: integration reconciliation pending for {', '.join(sorted(pending))}. "
                   f"Run update --version {lock['version']} with this launcher.", file=sys.stderr)
         advise_integration(authority)
-        advise_project_roles(root, authority, payload)
-        advise_project_instructions(root)
+        findings = [*project_role_findings(root, authority, payload),
+                    *project_instruction_findings(root, args.strict_project_contract)]
+        for finding in findings:
+            print(f"{'Contract failure' if args.strict_project_contract else 'Advisory'}: {finding}", file=sys.stderr)
         print(f"Verified v{lock['version']} ({len(lock['files'])} managed files). "
-              'Project-role advisories report declared configuration; runtime enforcement is unverified.')
+              'Project-role checks report declared configuration; runtime enforcement is unverified.')
+        if args.strict_project_contract and findings:
+            raise ValueError('Strict project role contract failed')
         return
     if args.action == 'update' and not lock:
         raise ValueError('Not installed; use init or install')
@@ -444,7 +451,10 @@ def main():
     for action in ('init','install','update','check'):
         cmd = sub.add_parser(action)
         cmd.add_argument('--project',default='.')
-        if action != 'check':
+        if action == 'check':
+            cmd.add_argument('--strict-project-contract', action='store_true',
+                             help='Require configured role instruction hashes and fail on project role drift')
+        else:
             cmd.add_argument('--repo',help='Trusted Git URL or local release repository')
             cmd.add_argument('--version',default='latest',help='Latest stable tag or explicit version')
             cmd.add_argument('--dry-run',action='store_true')

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.11
+
+- Add an opt-in strict project-role contract check that fails on declared role drift or missing instruction hashes.
+
 ## 1.2.10
 
 - Report when optional project role instruction hashes are absent and clarify authorization for launcher setup, downloads, and hook changes.
