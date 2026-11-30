@@ -9,10 +9,10 @@ Requires Git and Python 3.11+. Use your existing private GitHub repository `gene
 ```sh
 python3 -m unittest discover -s tests -v
 git add .
-git commit -m "Release Generic Agent Architecture v1.2.12"
-git tag -a v1.2.12 -m "GAA v1.2.12"
+git commit -m "Release Generic Agent Architecture v1.2.13"
+git tag -a v1.2.13 -m "GAA v1.2.13"
 git push origin main
-git push origin v1.2.12
+git push origin v1.2.13
 ```
 
 Use your actual SSH/HTTPS URL below. Never embed credentials. Keep a trusted local clone of the framework; private Git access uses your normal credentials. Use immutable tags (protect tags in GitHub if available).
@@ -54,7 +54,7 @@ From the application root:
 python3 .framework/framework.py update --version latest
 ```
 
-Or specify a stable tag (`--version v1.2.12`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
+Or specify a stable tag (`--version v1.2.13`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
 
 ## 5. Improve and release the framework
 

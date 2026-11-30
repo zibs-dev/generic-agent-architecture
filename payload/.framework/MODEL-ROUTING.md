@@ -7,3 +7,5 @@ Each selected role's TOML defines its model and reasoning effort. GAA releases m
 In root `AGENTS.md`, name the role pool the project uses, identify any local overrides, and link the shared workflow and routing guidance. For a project using the shared pool, a sufficient routing declaration is “This project selects GAA's shared role pool. Shared role TOMLs define model and effort.”
 
 Use independent reviewers for the applicable gates. Keep delegation flat and give each role only the context it needs.
+
+Codex subagents inherit the parent turn’s sandbox and approval policy. Use a read-only parent turn or a separate read-only review session when filesystem isolation is required. Set permissions before launching reviewers and keep the review within that boundary. Role TOML and handoff instructions express intended behavior. Verify the effective boundary in a disposable copy if isolation is an acceptance criterion.

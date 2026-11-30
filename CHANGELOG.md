@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.13
+
+- Document the parent-session permission boundary for technically read-only Codex reviews.
+
 ## 1.2.12
 
 - Require exact instruction-hash coverage of declared project roles in strict contract checks.
