@@ -132,6 +132,9 @@ class FrameworkTests(unittest.TestCase):
             self.assertIn(step, handoff)
         self.assertIn(b'Use gaa-engineering and gaa-quality-gate alongside', authority)
         self.assertIn(b'project-owned `mmms-*`', (app / 'docs/agent-system/00-Agent-System-Overview.md').read_bytes())
+        overview = (app / 'docs/agent-system/00-Agent-System-Overview.md').read_bytes()
+        self.assertIn(b'Controller assigns an authorized fix owner', overview)
+        self.assertIn(b'roles when needed', overview)
         self.assertIn(b'docs/exec-plans/active/', (app / '.codex/skills/mingming-engineering/SKILL.md').read_bytes())
         for name in before.keys() - original_roles.keys() - project_edits:
             self.assertEqual((app / name).read_bytes(), before[name], name)
@@ -216,6 +219,21 @@ class FrameworkTests(unittest.TestCase):
         output = self.call(app, 'check', installed=True)
         self.assertIn('project role missing: .codex/agents/mmms-reviewer.toml', output)
         self.assertIn("sandbox_mode expected 'workspace-write', found 'read-only'", output)
+        self.assertIn('runtime enforcement is unverified', output)
+        self.assertEqual(self.snapshot(app), before)
+
+    def test_opt_in_project_role_instruction_contract(self):
+        app = self.project_fixture('mmms', 'instruction-contract')
+        self.adoption_backup(self.call(app, 'install', *self.install_args()))
+        path = app / '.codex/agents/mmms-reviewer.toml'
+        original = path.read_text()
+        instructions = tomllib.loads(original)['developer_instructions']
+        digest = hashlib.sha256(instructions.encode()).hexdigest()
+        (app / '.codex/gaa-role-contract.json').write_text(json.dumps({'mmms-reviewer': digest}))
+        self.assertNotIn('Advisory:', self.call(app, 'check', installed=True))
+        path.write_text(original.replace('Read AGENTS.md', 'Read only AGENTS.md', 1))
+        before = self.snapshot(app)
+        self.assertIn('project role instructions differ', self.call(app, 'check', installed=True))
         self.assertEqual(self.snapshot(app), before)
 
     def test_real_sprint_poker_profile_still_applies(self):

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.9
+
+- Distinguish managed integrity and advisory role checks from runtime enforcement, and support project-owned opt-in role instruction hashes.
+- Clarify selective delegation and authorized fix ownership in the MMMS overview diagram.
+
 ## 1.2.8
 
 - Preserve MMMS's required Docker prune, rebuild, seed, and test-data handoff, and reconcile shared skill, role, and evidence-reuse guidance.

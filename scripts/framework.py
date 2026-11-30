@@ -216,6 +216,28 @@ def advise_project_roles(root, authority, payload):
                           f'found {settings.get(key)!r}', file=sys.stderr)
 
 
+def advise_project_instructions(root):
+    path = '.codex/gaa-role-contract.json'
+    source = read(root, path)
+    if source is None:
+        return
+    hashes = json.loads(source)
+    if not isinstance(hashes, dict) or not all(
+            re.fullmatch(r'[a-zA-Z0-9_-]+', role)
+            and isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
+            for role, digest in hashes.items()):
+        raise ValueError(f'Invalid project role instruction contract: {path}')
+    for role, expected in hashes.items():
+        role_path = f'.codex/agents/{role}.toml'
+        data = read(root, role_path)
+        if data is None:
+            print(f'Advisory: instruction contract role missing: {role_path}', file=sys.stderr)
+            continue
+        instructions = tomllib.loads(data.decode()).get('developer_instructions')
+        if not isinstance(instructions, str) or sha(instructions.encode()) != expected:
+            print(f'Advisory: project role instructions differ from {path}: {role_path}', file=sys.stderr)
+
+
 def adoption(root, payload, lock):
     """Apply only a tested, exact-source migration. Preserve project-owned policies."""
     authority = read(root,'AGENTS.md')
@@ -302,7 +324,9 @@ def apply(args):
                   f"Run update --version {lock['version']} with this launcher.", file=sys.stderr)
         advise_integration(authority)
         advise_project_roles(root, authority, payload)
-        print(f"Verified v{lock['version']} ({len(lock['files'])} managed files)")
+        advise_project_instructions(root)
+        print(f"Verified v{lock['version']} ({len(lock['files'])} managed files). "
+              'Project-role advisories report declared configuration; runtime enforcement is unverified.')
         return
     if args.action == 'update' and not lock:
         raise ValueError('Not installed; use init or install')
