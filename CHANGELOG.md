@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.10
+
+- Report when optional project role instruction hashes are absent and clarify authorization for launcher setup, downloads, and hook changes.
+
 ## 1.2.9
 
 - Distinguish managed integrity and advisory role checks from runtime enforcement, and support project-owned opt-in role instruction hashes.

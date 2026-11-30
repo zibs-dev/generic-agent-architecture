@@ -225,12 +225,15 @@ class FrameworkTests(unittest.TestCase):
     def test_opt_in_project_role_instruction_contract(self):
         app = self.project_fixture('mmms', 'instruction-contract')
         self.adoption_backup(self.call(app, 'install', *self.install_args()))
+        self.assertIn('instruction hashes: not configured (optional)', self.call(app, 'check', installed=True))
         path = app / '.codex/agents/mmms-reviewer.toml'
         original = path.read_text()
         instructions = tomllib.loads(original)['developer_instructions']
         digest = hashlib.sha256(instructions.encode()).hexdigest()
         (app / '.codex/gaa-role-contract.json').write_text(json.dumps({'mmms-reviewer': digest}))
-        self.assertNotIn('Advisory:', self.call(app, 'check', installed=True))
+        output = self.call(app, 'check', installed=True)
+        self.assertIn('instruction hashes: 1 configured role(s)', output)
+        self.assertNotIn('Advisory:', output)
         path.write_text(original.replace('Read AGENTS.md', 'Read only AGENTS.md', 1))
         before = self.snapshot(app)
         self.assertIn('project role instructions differ', self.call(app, 'check', installed=True))

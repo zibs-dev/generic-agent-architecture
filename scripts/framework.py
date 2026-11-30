@@ -220,6 +220,7 @@ def advise_project_instructions(root):
     path = '.codex/gaa-role-contract.json'
     source = read(root, path)
     if source is None:
+        print('Project role instruction hashes: not configured (optional).')
         return
     hashes = json.loads(source)
     if not isinstance(hashes, dict) or not all(
@@ -236,6 +237,7 @@ def advise_project_instructions(root):
         instructions = tomllib.loads(data.decode()).get('developer_instructions')
         if not isinstance(instructions, str) or sha(instructions.encode()) != expected:
             print(f'Advisory: project role instructions differ from {path}: {role_path}', file=sys.stderr)
+    print(f'Project role instruction hashes: {len(hashes)} configured role(s).')
 
 
 def adoption(root, payload, lock):
