@@ -55,6 +55,13 @@
       ],
       "after": "Run applicable deterministic gates, including lint, typecheck, unit tests, integration tests, build, end-to-end tests, and migration/schema validation. Reuse verified applicable results when the diff, test inputs and environment match. Independently assess coverage and rerun checks if evidence is missing or no longer applies.",
       "trigger": "Run relevant deterministic gates such as lint, typecheck, unit tests, integration tests, build, end-to-end tests, and migration/schema validation."
+    },
+    "docs/agent-system/07-Working-With-Codex.md": {
+      "before": [
+        "The reviewer/test/security agent reports findings. The worker fixes them. Then rerun the relevant gates.\n\nThis keeps maker/checker roles separate. Record the failed acceptance criterion in the active plan, make a focused fix, and rerun checks invalidated by that fix.\n\n"
+      ],
+      "after": "Reviewers report findings independently to the controller. The controller assigns each blocking fix to one owner authorized for the affected paths and change.\n\nRecord the failed acceptance criterion in the active plan. After the fix, rerun invalidated checks and obtain independent confirmation against the final diff before closing the finding.\n\n",
+      "trigger": "The worker fixes them."
     }
   }
 }

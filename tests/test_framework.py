@@ -91,6 +91,7 @@ class FrameworkTests(unittest.TestCase):
         routing = 'docs/agent-system/01-Orchestration-Rules.md'
         project_edits = {'AGENTS.md', config, routing, 'docs/rules/testing-rules.md',
                          'docs/agent-system/00-Agent-System-Overview.md',
+                         'docs/agent-system/07-Working-With-Codex.md',
                          'docs/workstreams/foundation.md',
                          '.codex/skills/mingming-engineering/SKILL.md'}
         self.assertEqual(backup, {name: before[name] for name in project_edits | original_roles.keys()})
@@ -135,6 +136,10 @@ class FrameworkTests(unittest.TestCase):
         overview = (app / 'docs/agent-system/00-Agent-System-Overview.md').read_bytes()
         self.assertIn(b'Controller assigns an authorized fix owner', overview)
         self.assertIn(b'roles when needed', overview)
+        handoff_policy = (app / 'docs/agent-system/07-Working-With-Codex.md').read_bytes()
+        self.assertIn(b'owner authorized for the affected paths', handoff_policy)
+        self.assertIn(b'independent confirmation against the final diff', handoff_policy)
+        self.assertNotIn(b'The worker fixes them.', handoff_policy)
         self.assertIn(b'docs/exec-plans/active/', (app / '.codex/skills/mingming-engineering/SKILL.md').read_bytes())
         for name in before.keys() - original_roles.keys() - project_edits:
             self.assertEqual((app / name).read_bytes(), before[name], name)
@@ -205,7 +210,7 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(framework.main(), 1)
         self.assertIn('simulated lock write failure', diagnostics.getvalue())
         self.assertEqual(self.snapshot(app), before)
-        self.assertEqual(len(self.snapshot(backup)), 19)
+        self.assertEqual(len(self.snapshot(backup)), 20)
 
     def test_mmms_role_contract_reports_missing_role_and_sandbox_drift(self):
         app = self.project_fixture('mmms', 'role-contract')

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.14
+
+- Reconcile the MMMS fix handoff to use a controller-assigned authorized owner and require independent confirmation on the final diff.
+
 ## 1.2.13
 
 - Document the parent-session permission boundary for technically read-only Codex reviews.
