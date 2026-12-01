@@ -92,6 +92,8 @@ class FrameworkTests(unittest.TestCase):
         project_edits = {'AGENTS.md', config, routing, 'docs/rules/testing-rules.md',
                          'docs/agent-system/00-Agent-System-Overview.md',
                          'docs/agent-system/07-Working-With-Codex.md',
+                         'docs/agents/test-auditor.md',
+                         'docs/agent-system/03-Review-Gates.md',
                          'docs/workstreams/foundation.md',
                          '.codex/skills/mingming-engineering/SKILL.md'}
         self.assertEqual(backup, {name: before[name] for name in project_edits | original_roles.keys()})
@@ -140,6 +142,12 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn(b'owner authorized for the affected paths', handoff_policy)
         self.assertIn(b'independent confirmation against the final diff', handoff_policy)
         self.assertNotIn(b'The worker fixes them.', handoff_policy)
+        auditor_brief = (app / 'docs/agents/test-auditor.md').read_bytes()
+        self.assertIn(b'read-only evidence audit prohibits edits and artifact generation', auditor_brief)
+        self.assertIn(b'Reuse verified results for the same diff, test inputs, and environment', auditor_brief)
+        review_gates = (app / 'docs/agent-system/03-Review-Gates.md').read_bytes()
+        self.assertIn(b'independent reviews in parallel', review_gates)
+        self.assertIn(b'independent confirmation against the final diff', review_gates)
         self.assertIn(b'docs/exec-plans/active/', (app / '.codex/skills/mingming-engineering/SKILL.md').read_bytes())
         for name in before.keys() - original_roles.keys() - project_edits:
             self.assertEqual((app / name).read_bytes(), before[name], name)
@@ -210,7 +218,7 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(framework.main(), 1)
         self.assertIn('simulated lock write failure', diagnostics.getvalue())
         self.assertEqual(self.snapshot(app), before)
-        self.assertEqual(len(self.snapshot(backup)), 20)
+        self.assertEqual(len(self.snapshot(backup)), 22)
 
     def test_mmms_role_contract_reports_missing_role_and_sandbox_drift(self):
         app = self.project_fixture('mmms', 'role-contract')

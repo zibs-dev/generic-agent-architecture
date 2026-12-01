@@ -62,6 +62,20 @@
       ],
       "after": "Reviewers report findings independently to the controller. The controller assigns each blocking fix to one owner authorized for the affected paths and change.\n\nRecord the failed acceptance criterion in the active plan. After the fix, rerun invalidated checks and obtain independent confirmation against the final diff before closing the finding.\n\n",
       "trigger": "The worker fixes them."
+    },
+    "docs/agents/test-auditor.md": {
+      "before": [
+        "## Permissions\n\nMay run tests/builds and create generated artifacts.\n\nMust not edit application source, alter migrations, weaken assertions, update snapshots merely to make tests green, or fix implementation defects.\n\n## Audit strategy\n\n### 1. Deterministic gates\n\nRun the repository's defined lint, typecheck, unit tests, integration tests, build, and relevant E2E tests.\n\n"
+      ],
+      "after": "## Permissions\n\nAn explicitly read-only evidence audit prohibits edits and artifact generation. When the handoff authorizes deterministic execution and the session permits it, the auditor may run tests or builds and allow generated artifacts. The auditor must not edit application source, alter migrations, weaken assertions, update snapshots to make tests pass, or fix implementation defects. The controller assigns fixes to an authorized owner.\n\n## Audit strategy\n\n### 1. Deterministic gates\n\nReuse verified results for the same diff, test inputs, and environment. Independently assess acceptance coverage in either handoff. Run applicable gates when evidence is missing or invalidated and execution is authorized. Otherwise report the missing evidence to the controller.\n\n",
+      "trigger": "Run the repository's defined lint, typecheck"
+    },
+    "docs/agent-system/03-Review-Gates.md": {
+      "before": [
+        "## Gate sequence\n\n```mermaid\nflowchart LR\n    P[Substantial plan] --> PC[Plan check]\n    PC --> I[Implementation]\n    I --> D[Deterministic gates]\n    D --> T[Test audit]\n    T --> R[Independent code review]\n    R --> Q{Security-sensitive?}\n    Q -->|Yes| S[Security review]\n    Q -->|No| H[Human review]\n    S --> H\n    H --> M[Merge]\n```\n\n"
+      ],
+      "after": "## Gate sequence\n\nRun independent reviews in parallel once their required evidence is available. The controller triages findings and assigns blocking fixes to an authorized owner. Obtain independent confirmation against the final diff after rerunning affected checks.\n\n```mermaid\nflowchart LR\n    P[Substantial plan] --> PC[Plan check]\n    PC --> I[Implementation]\n    I --> D[Applicable deterministic evidence]\n    D --> T[Test audit]\n    D --> R[Independent code review]\n    D --> Q{Security-sensitive?}\n    Q -->|Yes| S[Security review]\n    Q -->|No| C[Controller triage]\n    T --> C\n    R --> C\n    S --> C\n    C --> B{Blocking findings?}\n    B -->|Yes| F[Authorized fix owner]\n    F --> V[Impacted checks and independent confirmation]\n    V --> C\n    B -->|No| H[Human review]\n    H --> M[Merge]\n```\n\n",
+      "trigger": "T --> R[Independent code review]"
     }
   }
 }

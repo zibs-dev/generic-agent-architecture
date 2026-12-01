@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.15
+
+- Align the MMMS auditor brief with evidence reuse and scoped test execution, and clarify parallel independent review and final confirmation.
+
 ## 1.2.14
 
 - Reconcile the MMMS fix handoff to use a controller-assigned authorized owner and require independent confirmation on the final diff.
