@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.16
+
+- Declare the shared role pool and local overrides in new projects. Advise on missing role-pool declarations during framework checks.
+- Clarify manual Impeccable use in the bundled playbooks and document shell invocation for approved launcher commands.
+- Document staged whitespace verification for vendor imports.
+
+### Release verification
+
+- All 21 framework tests passed. A disposable ayt-bet upgrade verified all 98 managed files.
+- Paired Codex evaluation used CLI 0.171.0-alpha.13.2, GAA v1.2.15 and the v1.2.16 candidate, and Sprint Poker revision `701bdbbde99caf180951a6d825e0d352e097b58b` in disposable copies. The copies restored the original v1.2.6 managed workflow before updating to each tested version.
+- Both versions reported independent explorer and plan-checker launches and blocked closure of a plan missing rendered evidence. Both requested clarification on ambiguous room permissions, used independent security review to reject client-only authorization, and used independent test audit to leave unobserved browser acceptance open. Both verified 32 managed files and passed 138 Sprint Poker unit tests. Feature-level browser and deployment gates were outside the read-only evaluation.
+- The candidate’s first full evaluation stopped at startup after falling back to an unsupported account default model. The successful retry selected Sprint Poker’s configured `gpt-6.1-sol` explicitly. Shared role pins were unchanged. Effective child model and reasoning effort were unverified.
+- Full evaluation logs covered about 68 seconds and 1,957 output tokens for v1.2.15 and 60 seconds and 1,718 output tokens for the successful v1.2.16 retry. No efficiency conclusion was drawn.
+
 ## 1.2.15
 
 - Align the MMMS auditor brief with evidence reuse and scoped test execution, and clarify parallel independent review and final confirmation.

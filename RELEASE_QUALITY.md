@@ -2,6 +2,8 @@
 
 Before tagging, run `python3 -m unittest discover -s tests -v`. Exercise clean init, upgrade, rollback, adoption, malformed payload and collisions. Preserve baseline roles, lifecycle, independent verification, domain overlays and model policy unless the release explicitly changes them. Installation checks verify structure and known integration advisories. Review the project's selected roles, role authority and mandatory gates before live evaluation.
 
+Run `git diff --cached --check` on staged release changes. For a vendor import, document any retained upstream whitespace findings and also run the staged check excluding the unchanged upstream material. Check local changes to the vendor bundle for whitespace separately.
+
 ## Paired Codex evaluation
 
 1. **Set up the comparison.** Install the previous release and candidate in disposable copies of the same project revision. Reconcile ambiguous project instructions identically in both. Keep prompts, dependencies, fixtures, account, permissions and required checks fixed. Record the client version, configured models and observed launches. Test release model pins as shipped.

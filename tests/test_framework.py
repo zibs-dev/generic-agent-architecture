@@ -417,8 +417,13 @@ class FrameworkTests(unittest.TestCase):
         authority='Project rules. Read .framework/WORKFLOW.md and .framework/MODEL-ROUTING.md.'
         (app/'AGENTS.md').write_text(authority)
         self.call(app,'install',*self.install_args())
-        self.call(app,'check',installed=True)
-        self.assertEqual((app/'AGENTS.md').read_text(),authority)
+        output = self.call(app, 'check', installed=True)
+        self.assertIn('AGENTS.md has no recognized role-pool declaration', output)
+        self.assertIn('Verified v', output)
+        root = app / 'AGENTS.md'
+        self.assertEqual(root.read_text(), authority)
+        root.write_text(authority + '\nRole pool: Project specialists.\nLocal role overrides: None.\n')
+        self.assertNotIn('Advisory:', self.call(app, 'check', installed=True))
 
     def test_duplicate_role_blocks(self):
         app=self.base/'duplicate'; self.call(app,'init',*self.install_args())
@@ -431,6 +436,8 @@ class FrameworkTests(unittest.TestCase):
         self.call(app, 'init', *self.install_args())
         root = app / 'AGENTS.md'
         current = root.read_bytes()
+        self.assertIn(b"Role pool: GAA's shared role pool.", current)
+        self.assertIn(b'Local role overrides: None.', current)
         legacy = current + b'\nShared defaults are authoritative for agent routing.\n'
         root.write_bytes(legacy)
         output = self.call(app, 'check', installed=True)

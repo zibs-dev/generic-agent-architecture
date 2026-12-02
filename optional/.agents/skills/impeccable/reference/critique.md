@@ -1,3 +1,5 @@
+
+> **GAA integration (local modification).** For manual use, inspect the rendered surface and report findings using the applicable review criteria below. Follow the project’s review gates. The vendor orchestration, detector and snapshot requirements apply only when the project explicitly approves them. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
 ### Purpose
 
 Resolve one stable target, run two independent assessments, synthesize a design critique, persist a snapshot, and ask the user what to improve next. The chat response is the primary deliverable; the snapshot is an archive of that run.

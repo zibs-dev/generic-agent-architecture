@@ -156,6 +156,19 @@ def advise_integration(authority):
         print('Advisory: AGENTS.md uses legacy routing language ("Shared defaults are authoritative for agent routing"). '
               'Name the project-selected role pool and any role overrides. Shared model and effort pins apply '
               'to shared roles, as defined in their TOMLs.', file=sys.stderr)
+        return
+
+    # Accept the explicit field and the routing prose shipped in adoption profiles.
+    text = authority.decode(errors='replace')
+    field = re.search(r'^[ \t]*(?:[-*] +)?Role pool:[ \t]*\S', text, re.MULTILINE | re.IGNORECASE)
+    selection = re.search(
+        r"\b(?:selects|uses|use) (?:GAA['’]s|the) shared role pool\b"
+        r"|\b(?:select|use) the project-owned `[^`]+` agent",
+        text, re.IGNORECASE,
+    )
+    if not (field or selection):
+        print('Advisory: AGENTS.md has no recognized role-pool declaration. '
+              'Name the project-selected role pool and any role overrides.', file=sys.stderr)
 
 
 def reconcile(root, payload, edits, managed_before=()):

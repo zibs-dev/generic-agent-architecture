@@ -1,3 +1,5 @@
+
+> **GAA integration (local modification).** Use this artifact workflow only when explicitly approved by the project. For manual use, record findings in the project’s existing handoff or documentation. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
 Generate a `DESIGN.md` file at the project root that captures the current visual design system, so AI agents generating new screens stay on-brand.
 
 DESIGN.md follows the [official DESIGN.md format spec](https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md): optional YAML frontmatter carrying machine-readable design tokens, followed by up to eight markdown sections in a fixed order. **Tokens are normative; prose provides context for how to apply them.** Sections may be omitted when not relevant, but those present stay in the specified order. Use the canonical headings below so the file remains portable across DESIGN.md-aware tools.

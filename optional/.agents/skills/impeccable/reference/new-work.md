@@ -1,5 +1,7 @@
 # New visual work
 
+> **GAA integration (local modification).** For manual use, apply the relevant design guidance and verify the rendered surface within the project scope. Run vendor tooling, launch reviewers or documenters, and create design artifacts only when explicitly covered by the project’s approved integration. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
+
 Use this flow for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief keeps strategy that belongs to one route or artifact. Complete [init.md](init.md) first when PRODUCT.md is missing; a missing DESIGN.md does not route back to init.
 
 For a chosen comp’s region map, see [region-map.md](region-map.md) for the command sequence and schema.

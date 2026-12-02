@@ -7,7 +7,7 @@ metadata:
 
 ## Generic Agent Architecture integration (local modification)
 
-Read root AGENTS.md and `.framework/UI.md`. Canonical project requirements, scope and permissions take precedence. Use manual playbooks by default; do not execute bundled launchers or engine commands unless a separately approved project integration explicitly permits them. Do not use live/generate, login, sync, hooks, agent registration, installs, network or approval bypass by default. Bundled agent definitions are reference only. Select mode based on the requested surface. Use existing canonical product/design docs; do not generate competing requirements.
+Read root AGENTS.md and `.framework/UI.md`. Canonical project requirements, scope and permissions take precedence. Use manual playbooks by default; do not execute bundled launchers or engine commands unless a separately approved project integration explicitly permits them. Do not use live/generate, login, sync, hooks, agent registration, installs, network or approval bypass by default. Bundled agent definitions are reference only. In manual mode use applicable design guidance and rendered checks. Vendor automation, delegation and artifact requirements in every linked reference apply only to the extent explicitly approved by the project. Select mode based on the requested surface. Use existing canonical product/design docs; do not generate competing requirements.
 
 This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft.
 
@@ -79,7 +79,7 @@ Routing:
 
 After init writes PRODUCT.md, resume without rerunning `impeccable context`; init loads the native platform reference itself when the platform it recorded is `ios`, `android`, or `adaptive`.
 
-**Pin / Unpin:** `.agents/skills/impeccable/scripts/impeccable pin <pin|unpin> <command>` creates or removes a standalone `$<command>` shortcut. Report the script's result concisely; relay stderr verbatim on error.
+**Pin / Unpin (approved integrations only):** `sh .agents/skills/impeccable/scripts/impeccable pin <pin|unpin> <command>` creates or removes a standalone `$<command>` shortcut. Report the script's result concisely; relay stderr verbatim on error.
 
 **Hooks:** `$impeccable hooks <on|off|status|ignore-rule|ignore-file|ignore-value|reset>` manages the design detector hook for this project (auto-runs the detector after UI file edits and surfaces findings). Load [reference/hooks.md](reference/hooks.md) when the user invokes it with any argument.
 

@@ -1,5 +1,7 @@
 # Init flow
 
+> **GAA integration (local modification).** For manual use, read the project’s canonical context. Run this setup flow and create vendor artifacts only when explicitly approved by the project. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
+
 `init` captures durable product truth in PRODUCT.md. It does not invent a visual world and does not write DESIGN.md; [new-work.md](new-work.md) creates or expands one, and [document.md](document.md) records an incumbent one. Existing runnable web projects may also receive `.impeccable/live/config.json`.
 
 ## Step 1: Load current state

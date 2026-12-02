@@ -1,3 +1,5 @@
+
+> **GAA integration (local modification).** For manual use, apply the relevant audit criteria to the rendered surface and record the evidence required by the project. Run the detector only when explicitly approved by the project. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
 Run systematic **technical** quality checks and generate a comprehensive report. Don't fix issues; document them for other commands to address.
 
 This is a code-level audit, not a design critique. Check what's measurable and verifiable in the implementation.

@@ -1,5 +1,7 @@
 # Command guidance
 
+> **GAA integration (local modification).** For manual use, recommend applicable design and rendered checks using canonical project context. Engine commands and artifact setup require explicit project approval. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
+
 ## Workflow questions
 
 Give advice without executing commands; the menu below is only for bare invocations. Consult relevant command references as needed for prerequisites and scope. Link to the [docs](https://impeccable.style/docs/) for the broader workflow guide. If the user also requests execution, follow that request.
