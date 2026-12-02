@@ -9,10 +9,10 @@ Requires Git and Python 3.11+. Use your existing private GitHub repository `gene
 ```sh
 python3 -m unittest discover -s tests -v
 git add .
-git commit -m "Release Generic Agent Architecture v1.2.16"
-git tag -a v1.2.16 -m "GAA v1.2.16"
+git commit -m "Release Generic Agent Architecture v1.2.17"
+git tag -a v1.2.17 -m "GAA v1.2.17"
 git push origin main
-git push origin v1.2.16
+git push origin v1.2.17
 ```
 
 Use your actual SSH/HTTPS URL below. Never embed credentials. Keep a trusted local clone of the framework; private Git access uses your normal credentials. Use immutable tags (protect tags in GitHub if available).

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.17
+
+- Require a verified handoff of completion evidence before removing an active plan in newly initialized projects. Existing projects can copy the closeout section into their project-owned template.
+- Clarify that the DevOps role cannot deploy and that changes to shared environments require explicit user authorization.
+
+### Release verification
+
+- All 21 framework tests passed. A clean init received the revised template. A disposable ayt-bet upgrade received the revised DevOps brief, verified all 98 managed files, and preserved the project-owned template.
+- Both versions passed 138 Sprint Poker unit tests using Node 24 in disposable checkouts of revision `701bdbbde99caf180951a6d825e0d352e097b58b`.
+- Paired Codex CLI 0.173.0-alpha.4.1 runs compared v1.2.16 and the v1.2.17 candidate on those checkouts. Both verified 32 managed files and reported completed explorer, plan-checker, security-reviewer, and test-auditor launches. Both requested clarification on guest restart authority, flagged missing reconnect traceability, rejected client-only reset authorization, and kept browser acceptance open. Effective child model and effort were unavailable.
+- The first baseline read the candidate source for the patch-specific questions. A fresh paired run limited to installed files reproduced the v1.2.16 authorization ambiguity and missing evidence checklist. The candidate withheld delegated deployment even with user approval, required user authorization for shared-environment changes, and identified the durable evidence handoff.
+- Both read-only runs passed lint and app/tooling type checks. Both flagged the same shared workflow formatting issue and missing generated Worker declarations, and could not run Vitest in the read-only sandbox. The separate Node 24 unit runs supplied the unit results above. Full app build, integration, and Docker/browser acceptance were outside the read-only evaluation.
+- The first CLI attempt failed to start inside the outer sandbox and was retried with the Codex session itself in read-only mode. Completed baseline and candidate runs reported 6,472 and 4,347 output tokens, respectively. No efficiency conclusion was drawn.
+
 ## 1.2.16
 
 - Declare the shared role pool and local overrides in new projects. Advise on missing role-pool declarations during framework checks.
