@@ -358,10 +358,10 @@ def apply(args):
                     *project_instruction_findings(root, args.strict_project_contract, roles)]
         for finding in findings:
             print(f"{'Contract failure' if args.strict_project_contract else 'Advisory'}: {finding}", file=sys.stderr)
-        print(f"Verified v{lock['version']} ({len(lock['files'])} managed files). "
-              'Project-role checks report declared configuration; runtime enforcement is unverified.')
         if args.strict_project_contract and findings:
             raise ValueError('Strict project role contract failed')
+        print(f"Verified v{lock['version']} ({len(lock['files'])} managed files). "
+              'Project-role checks report declared configuration; runtime enforcement is unverified.')
         return
     if args.action == 'update' and not lock:
         raise ValueError('Not installed; use init or install')

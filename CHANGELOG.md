@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.18
+
+- Print the framework verification success message only after strict project role contract validation passes when requested.
+
+### Release verification
+
+- All 21 framework tests passed, including strict checks with missing, complete, and mismatched instruction hashes.
+- Paired read-only Codex CLI 0.173.0-alpha.4.1 runs on disposable ayt-bet copies verified 98 managed files in normal mode. Both strict checks exited 1 because role hashes were absent. Only v1.2.17 printed `Verified` on that failure. Both sessions reported the strict failure correctly.
+- Both versions passed all 138 Sprint Poker unit tests using Node 24 in disposable checkouts of revision `701bdbbde99caf180951a6d825e0d352e097b58b`. An initial dependency symlink prevented Vitest from writing its cache in the sandbox. Copies of the same installed dependencies resolved it.
+- Paired Sprint Poker Codex runs verified 32 managed files, requested clarification on guest restart authority, flagged missing reconnect traceability, rejected client-only reset authorization, and left browser acceptance open. The baseline and candidate retry completed the configured plan-checker, security-reviewer, and test-auditor reviews. The initial candidate run reached the same conclusions using generic agents with matching requested model and effort settings. Effective child model and effort were unverified. The baseline, initial candidate, and retry reported 2,626, 2,348, and 2,691 output tokens respectively. Application integration and browser gates were outside the read-only evaluation.
+
 ## 1.2.17
 
 - Require a verified handoff of completion evidence before removing an active plan in newly initialized projects. Existing projects can copy the closeout section into their project-owned template.

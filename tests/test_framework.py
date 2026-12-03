@@ -241,6 +241,8 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn('instruction hashes: not configured (optional)', self.call(app, 'check', installed=True))
         output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
         self.assertIn('missing project role instruction hashes', output)
+        self.assertIn('Strict project role contract failed', output)
+        self.assertNotIn('Verified v', output)
         path = app / '.codex/agents/mmms-reviewer.toml'
         original = path.read_text()
         instructions = tomllib.loads(original)['developer_instructions']
@@ -255,7 +257,9 @@ class FrameworkTests(unittest.TestCase):
         hashes = {p.stem: hashlib.sha256(tomllib.loads(p.read_text())['developer_instructions'].encode()).hexdigest()
                   for p in (app / '.codex/agents').glob('mmms-*.toml')}
         contract.write_text(json.dumps(hashes))
-        self.call(app, 'check', '--strict-project-contract', installed=True)
+        output = self.call(app, 'check', '--strict-project-contract', installed=True)
+        self.assertIn('Verified v', output)
+        self.assertIn('runtime enforcement is unverified', output)
         contract.write_text(json.dumps({**hashes, 'unexpected': digest}))
         output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
         self.assertIn('unexpected project role instruction hashes', output)
@@ -265,7 +269,7 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn('project role instructions differ', self.call(app, 'check', installed=True))
         output = self.call(app, 'check', '--strict-project-contract', installed=True, ok=False)
         self.assertIn('Contract failure: project role instructions differ', output)
-        self.assertIn('runtime enforcement is unverified', output)
+        self.assertNotIn('Verified v', output)
         self.assertEqual(self.snapshot(app), before)
 
     def test_real_sprint_poker_profile_still_applies(self):
