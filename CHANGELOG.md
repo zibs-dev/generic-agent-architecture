@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.19 (unreleased)
+
+- Add manual paths for bare Impeccable invocations and new visual work, including project-owned rendered evidence, independent UI review, and design documentation.
+
 ## 1.2.18
 
 - Print the framework verification success message only after strict project role contract validation passes when requested.

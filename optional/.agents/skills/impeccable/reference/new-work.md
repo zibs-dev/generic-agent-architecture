@@ -2,6 +2,17 @@
 
 > **GAA integration (local modification).** For manual use, apply the relevant design guidance and verify the rendered surface within the project scope. Run vendor tooling, launch reviewers or documenters, and create design artifacts only when explicitly covered by the project’s approved integration. See the [skill boundary](../SKILL.md#generic-agent-architecture-integration-local-modification).
 
+## Manual new work (GAA default)
+
+1. Read the project's canonical requirements and design guidance. Inherit the established visual system where it applies. Resolve any open decisions that affect the user, surface, or acceptance criteria. Record the chosen direction and required rendered evidence in the project's slice plan or equivalent.
+2. Build within that direction. Check the rendered surface using the project's required viewports, states, interactions, and accessibility checks. Keep the evidence where the project expects it and report any required checks still missing.
+3. If independent UI review is required, send the acceptance criteria and rendered evidence to the project-designated reviewer, or the shared `ui-designer` when the project uses the shared role pool and has no override. The controller assigns fixes to an authorized writer. Rerun affected checks and obtain independent confirmation of blocking fixes against the final diff.
+4. Record durable design decisions in the project's canonical documentation. The project owns the review and documentation handoffs. Vendor commands, roles, hooks, and artifacts below require explicit approval for each applicable capability.
+
+## Vendor workflow (explicit project approval)
+
+The remaining sections describe the vendor workflow. Use their tooling, roles, and artifacts only within the approved integration scope.
+
 Use this flow for a new surface or a replacement visual identity. PRODUCT.md owns product truth. DESIGN.md owns durable visual decisions. A surface brief keeps strategy that belongs to one route or artifact. Complete [init.md](init.md) first when PRODUCT.md is missing; a missing DESIGN.md does not route back to init.
 
 For a chosen comp’s region map, see [region-map.md](region-map.md) for the command sequence and schema.

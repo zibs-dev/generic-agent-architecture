@@ -10,6 +10,12 @@ Give advice without executing commands; the menu below is only for bare invocati
 
 Read this when the user invokes `$impeccable` with no argument. They are asking "what should I do?" Make the menu context-aware instead of static.
 
+### Manual routing (GAA default)
+
+Use the project's canonical product and design guidance, the requested surface, and available rendered evidence. If essential context is missing, ask for the decision that would change the work. Otherwise suggest two or three scoped actions with reasons, such as defining direction for a new surface, reviewing a rendered flow at the required viewports, or checking a specific accessibility concern. Offer project-approved manual checks even when there is no app to render yet, and identify any evidence that requires a running surface. The menu is advice. End here unless the project has explicitly approved the engine workflow below.
+
+### Engine-assisted routing (explicit project approval)
+
 Setup has already run `impeccable context`. If that reported `NO_PRODUCT_MD`, the project has no captured context yet: lead the menu with `$impeccable init` as the top recommendation (one line on why) and still show the rest below; don't silently jump into init. Otherwise run `.agents/skills/impeccable/scripts/impeccable signals` once and read its JSON, then lead with the **2-3 highest-value next commands**, each with a one-line reason pulled from the signals, followed by the full menu (the Commands table in SKILL.md, grouped by category). **Never auto-run a command; the recommendation is a suggestion the user confirms.**
 
 Reason over the signals; there is no score to obey:
