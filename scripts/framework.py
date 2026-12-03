@@ -376,12 +376,16 @@ def apply(args):
         raise ValueError('Existing project needs a root AGENTS.md; create it or use init')
     if lock and drift(root, lock):
         raise ValueError('Managed file drift; run check and restore/reconcile before update')
-    repo = args.repo or (lock and lock['repository'])
-    if not repo:
+    repository = args.repo or (lock and lock['repository'])
+    if not repository:
         raise ValueError('--repo is required for initial installation')
-    local = Path(repo).expanduser()
+    local = Path(repository).expanduser()
     if local.exists():
-        repo = str(local.resolve())
+        repository = str(local.resolve())
+    repo = repository
+    if args.source:
+        source_path = Path(args.source).expanduser()
+        repo = str(source_path.resolve()) if source_path.exists() else args.source
     version = resolve_version(repo,args.version)
     if lock and args.version == 'latest' and version.split('.')[0] != lock['version'].split('.')[0]:
         raise ValueError('Latest tag changes the major version; use its documented migration and an explicit tag')
@@ -430,7 +434,7 @@ def apply(args):
     changes = {n:data for n,data in desired.items() if read(root,n) != data}
     for n in old.keys() - payload.keys():
         changes[n] = None
-    new_lock = {'schema':1,'repository':repo,'version':version,'commit':commit,'with_impeccable':ui,
+    new_lock = {'schema':1,'repository':repository,'version':version,'commit':commit,'with_impeccable':ui,
                 'files':{n:sha(d) for n,d in sorted(payload.items())}}
     data = (json.dumps(new_lock,indent=2)+'\n').encode()
     if read(root,LOCK) != data:
@@ -443,6 +447,8 @@ def apply(args):
                 raise ValueError(f'Parent is not a directory: {parent}')
     print(f"{args.action}: {'v'+lock['version']+' -> ' if lock else ''}v{version} ({commit[:12]})")
     print(f'{sum(d is not None for d in changes.values())} writes, {sum(d is None for d in changes.values())} removals; {len(backups)} adoption collisions')
+    if Path(repository).is_absolute() or repository.startswith('file:'):
+        print('Advisory: framework.lock records a local repository. Use --repo with a portable Git URL and --source for a one-off local checkout.', file=sys.stderr)
     advise_integration(authority)
     if args.dry_run:
         for n,d in changes.items():
@@ -481,7 +487,8 @@ def main():
             cmd.add_argument('--strict-project-contract', action='store_true',
                              help='Require configured role instruction hashes and fail on project role drift')
         else:
-            cmd.add_argument('--repo',help='Trusted Git URL or local release repository')
+            cmd.add_argument('--repo',help='Trusted Git repository to record in framework.lock')
+            cmd.add_argument('--source',help='Trusted Git URL or local checkout to use for this operation only')
             cmd.add_argument('--version',default='latest',help='Latest stable tag or explicit version')
             cmd.add_argument('--dry-run',action='store_true')
             cmd.add_argument('--with-impeccable',action='store_true',help='Opt into managed pinned vendor skill')

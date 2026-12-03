@@ -54,6 +54,8 @@ From the application root:
 python3 .framework/framework.py update --version latest
 ```
 
+To fetch a tag from a trusted local checkout for one operation, add `--source /path/to/gaa`. The lock keeps its existing repository. To also set or repair the repository recorded in the lock, pass `--repo <YOUR_FRAMEWORK_GIT_URL>`. Use the current trusted framework launcher for this option if the installed launcher predates it.
+
 Or specify a stable tag (`--version v1.2.15`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
 
 ## 5. Improve and release the framework

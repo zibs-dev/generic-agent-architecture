@@ -404,6 +404,27 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(path.read_text(),'local edit')
         self.assertEqual(json.loads((app/'framework.lock').read_text())['version'],self.version)
 
+    def test_one_off_source_keeps_portable_lock_repository(self):
+        app = self.base / 'source-override'
+        output = self.call(app, 'init', *self.install_args())
+        self.assertIn('framework.lock records a local repository', output)
+        lock_path = app / 'framework.lock'
+        self.assertEqual(json.loads(lock_path.read_text())['repository'], str(self.repo.resolve()))
+
+        repository = 'https://example.invalid/gaa.git'
+        output = self.call(app, 'update', '--repo', repository, '--source', str(self.repo),
+                           '--version', self.next, installed=True)
+        self.assertNotIn('framework.lock records a local repository', output)
+        lock = json.loads(lock_path.read_text())
+        self.assertEqual(lock['repository'], repository)
+        self.assertEqual(lock['version'], self.next)
+
+        self.call(app, 'update', '--source', str(self.repo), '--version', self.version, installed=True)
+        lock = json.loads(lock_path.read_text())
+        self.assertEqual(lock['repository'], repository)
+        self.assertEqual(lock['version'], self.version)
+        self.call(app, 'check', installed=True)
+
     def test_existing_conflict_and_adoption(self):
         app=self.base/'existing'; app.mkdir(); (app/'AGENTS.md').write_text('domain rules')
         (app/'.codex/agents').mkdir(parents=True); agent=app/'.codex/agents/architect.toml'; agent.write_text('old role')

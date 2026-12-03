@@ -36,6 +36,12 @@ Never ask for CSS values or canned aesthetic lanes. New-work owns visual-world a
 
 ## Phase 2: Resolve the design direction
 
+### Manual direction (GAA default)
+
+Use the project's canonical requirements, existing visual system, and the discovery answers to agree on the hierarchy, main interaction, and visual direction. For a new or replacement surface, discuss alternatives only where the choice would materially change the result. Resolve or record open decisions in the brief. Continue directly to Phase 3 and confirm the brief. A standalone `shape` request ends there. When the request also includes implementation, hand the confirmed brief to the project's slice planning workflow.
+
+### Vendor direction (explicit project approval)
+
 For new surfaces, brand expansion, or replacement, follow [new-work.md](new-work.md) through visual authority, any world workshop, and concept choice. Reuse discovery, then return before its contract, persistence, or implementation. Inside an established world, use its concept process only when composition or interaction remains materially open.
 
 ## Phase 3: Write the brief

@@ -9,6 +9,8 @@
     "SKILL.md: project precedence, restricted launcher, disabled live/network/agent setup flows",
     "LICENSE and NOTICE.md copied from upstream repository root",
     "INSTALLATION.json: provenance",
-    "Generic framework: manual-first adapter replaces Sprint Poker integration and launcher setup; existing bundled references unchanged."
+    "reference/audit.md, reference/critique.md, reference/document.md, and reference/init.md: project precedence and manual-use boundaries",
+    "reference/new-work.md, reference/routing.md, and reference/shape.md: manual paths and explicit vendor-workflow boundaries",
+    "Generic framework: manual-first adapter replaces Sprint Poker integration and launcher setup."
   ]
 }

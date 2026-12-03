@@ -4,6 +4,10 @@ Before tagging, run `python3 -m unittest discover -s tests -v`. Exercise clean i
 
 Run `git diff --cached --check` on staged release changes. For a vendor import, document any retained upstream whitespace findings and also run the staged check excluding the unchanged upstream material. Check local changes to the vendor bundle for whitespace separately.
 
+Check that `VERSION`, the planned tag, and the release heading in `CHANGELOG.md` agree. Remove any draft or unreleased marker from that heading before tagging.
+
+Review the bundled Impeccable changes against the previous tag. For imports, also compare against the upstream revision named in `INSTALLATION.json`. Verify that `INSTALLATION.json` names every locally modified reference, including carried-forward changes, and that the upstream pin, license, and notices remain accurate.
+
 ## Paired Codex evaluation
 
 1. **Set up the comparison.** Install the previous release and candidate in disposable copies of the same project revision. Reconcile ambiguous project instructions identically in both. Keep prompts, dependencies, fixtures, account, permissions and required checks fixed. Record the client version, configured models and observed launches. Test release model pins as shipped.

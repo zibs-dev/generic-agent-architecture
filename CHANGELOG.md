@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.2.19 (unreleased)
+## 1.2.20 (unreleased)
+
+- Add a one-off framework source override so upgrades can use a local checkout while the lock records a portable Git URL. Advise when the lock records a local repository.
+- Give standalone manual Impeccable `shape` requests an explicit brief-only handoff. Record the locally modified vendor references and require release record checks before tagging.
+
+## 1.2.19
 
 - Add manual paths for bare Impeccable invocations and new visual work, including project-owned rendered evidence, independent UI review, and design documentation.
 
