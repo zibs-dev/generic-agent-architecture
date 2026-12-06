@@ -2,6 +2,8 @@
 
 Versioned, project-aware engineering agents for Codex. One shared agent pool, one project-owned `AGENTS.md`, one concise execution lifecycle. No prescribed application stack.
 
+See the [GAA project documentation](docs/STRUCTURE.md) for requirements, architecture, verification and the development roadmap.
+
 ## 1. Publish or release this framework
 
 Requires Git and Python 3.11+. Use your existing private GitHub repository `generic-agent-architecture`. Copy this release into its checkout (including hidden files). After the release quality gate, run from its root:

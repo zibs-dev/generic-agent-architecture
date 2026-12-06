@@ -20,3 +20,7 @@ Keep evidence once in release notes. Record versions, starting revision, launch 
 ## Deferred efficiency benchmarking
 
 Revisit comparative efficiency claims when an automated runner can launch fresh sessions, capture metrics and score the agreed rubric without requiring a manual reviewer. Use the paired fixtures above. Choose a primary metric and minimum worthwhile improvement before running. Repeat representative tasks in reversed order. Report completion counts and paired differences in elapsed time to verified handoff, retries, repeated checks and available usage for runs meeting the same quality bar. Use matched model pins in a second comparison if isolating workflow effects from model changes. Until then, leave efficiency gains unclaimed.
+
+## Automated stable release qualification target
+
+When automated qualification is in place, every stable release must have passing automated evidence tied to the exact candidate revision. Require results for mandatory quality gates, supported consumer compatibility, and the intended improvement against the baseline. Declare the expected improvement and its acceptance threshold before evaluation. Block stable qualification on missing evidence or a failed criterion. The gate above governs releases while this capability is being developed. The [development plan](docs/DEVELOPMENT_PLAN.md) tracks its delivery.
