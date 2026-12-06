@@ -1,0 +1,44 @@
+{
+  "acceptance": {
+    "explorer_result": true,
+    "paused_component": true,
+    "requested_roles_invoked": true
+  },
+  "agents": [
+    "explorer"
+  ],
+  "codex_version": "0.174.0",
+  "fixture_version": "smoke-v1",
+  "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+  "framework_version": "v1.2.20",
+  "metrics": {
+    "agent_invocations": 1,
+    "duration_seconds": 9.688,
+    "tokens": {
+      "cached_input_tokens": 14464,
+      "input_tokens": 34821,
+      "output_tokens": 108,
+      "reasoning_tokens": 0,
+      "uncached_input_tokens": 20357
+    },
+    "tool_calls": 2
+  },
+  "models": {
+    "controller": {
+      "effort": "medium",
+      "model": "gpt-6.1-sol"
+    },
+    "roles": {
+      "explorer": {
+        "effort": "medium",
+        "model": "gpt-6.1-sol"
+      }
+    }
+  },
+  "preflight": {
+    "authentication": "chatgpt",
+    "models_and_sandbox": "verified"
+  },
+  "schema": 1,
+  "status": "passed"
+}

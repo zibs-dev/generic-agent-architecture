@@ -1,6 +1,12 @@
 # Project progress
 
-Slice 002 is complete. Next is Slice 003 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+Slice 003 is complete. Next is Slice 004 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+
+## Slice 003 closeout
+
+- The [local smoke command](TEST_STRATEGY.md#local-codex-smoke-evaluation) installed and verified GAA `v1.2.20` in a disposable workspace. Codex CLI 0.174.0 authenticated with ChatGPT and verified the configured model and read-only sandbox profile.
+- The [live JSON report](evidence/003-local-codex-smoke.json) verifies one real `explorer` invocation, two tool calls and passing independent grades for controller and child responses. The evaluated turn took 9.688 seconds. Token metrics cover the controller's exec turn.
+- All 30 framework tests passed, with seven covering the harness. Negative checks covered missing and invalid evidence, invalid sandbox or model settings, missing role identity, usage-limit and authentication errors, child aborts, timeouts, concurrent runs and safe failure reporting. Independent review confirmed the terminal-error and abort handling. The live smoke ran on macOS.
 
 ## Slice 002 closeout
 
