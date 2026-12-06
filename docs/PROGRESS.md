@@ -1,6 +1,13 @@
 # Project progress
 
-Slice 001 is complete. Next is Slice 002 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+Slice 002 is complete. Next is Slice 003 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+
+## Slice 002 closeout
+
+- Extended the existing profile mechanism's MMMS inputs to carry forward the independent Full-mode plan check and keep the agent capability test aligned with the migrated plan checker. First adoption preserves the project-owned role pool, skills, hooks and Impeccable bundle. The [migration guide](../MIGRATION.md) describes the supported baseline and standard upgrade.
+- Framework verification passed all 23 tests, covering MMMS and Sprint Poker adoption, update, rollback and conflicts. The injected MMMS write failure verified that backups and restored originals retain their file permissions. Independent review identified inconsistent descriptions of the Full-mode gate, and the final profile tests cover the corrected workflow and review diagram.
+- Disposable MMMS snapshot `7fb9b4c` passed dry run, adoption, standard update, rollback and a workflow conflict that left all files unchanged. Compared bytes and modes for 928 preserved tracked files and verified backups for all 25 changed originals. Both checks in the migrated MMMS capability test passed in Vitest.
+- Disposable integrated snapshot `472e758` passed standard update, rollback and strict checks for all 12 project role contracts using local test tags. All 956 project-owned tracked files matched by bytes and mode. MMMS application gates and live Codex launches were outside this installer verification.
 
 ## Slice 001 closeout
 

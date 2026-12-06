@@ -71,9 +71,13 @@ class FrameworkTests(unittest.TestCase):
 
     def test_mmms_adoption_upgrade_and_rollback(self):
         app = self.project_fixture('mmms', 'lifecycle')
+        config = '.codex/config.toml'
+        (app / config).chmod(0o600)
         for name in ('src/app.ts', '.github/workflows/continuous-integration.yml',
                      'docs/product/functional-requirements.md', 'docs/workstreams/inventory.md',
                      'DESIGN.md', 'PRODUCT.md', '.agents/skills/impeccable/SKILL.md',
+                     'tests/unit/inventory.test.ts', 'docs/decisions/ADR-001.md',
+                     'docs/exec-plans/active/current.md',
                      '.agents/skills/impeccable/scripts/impeccable'):
             path = app / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -87,13 +91,15 @@ class FrameworkTests(unittest.TestCase):
         backup = self.adoption_backup(output)
         original_roles = {n: d for n, d in before.items() if n.startswith('.codex/agents/')}
         self.assertEqual(len(original_roles), 12)
-        config = '.codex/config.toml'
         routing = 'docs/agent-system/01-Orchestration-Rules.md'
         project_edits = {'AGENTS.md', config, routing, 'docs/rules/testing-rules.md',
                          'docs/agent-system/00-Agent-System-Overview.md',
                          'docs/agent-system/07-Working-With-Codex.md',
                          'docs/agents/test-auditor.md',
                          'docs/agent-system/03-Review-Gates.md',
+                         'docs/agent-system/08-GSD-Inspired-Workflow.md',
+                         'docs/agent-system/09-Spec-Kit-Inspired-Workflow.md',
+                         'tests/unit/agent-system-capabilities.test.ts',
                          'docs/workstreams/foundation.md',
                          '.codex/skills/mingming-engineering/SKILL.md'}
         self.assertEqual(backup, {name: before[name] for name in project_edits | original_roles.keys()})
@@ -141,6 +147,7 @@ class FrameworkTests(unittest.TestCase):
         handoff_policy = (app / 'docs/agent-system/07-Working-With-Codex.md').read_bytes()
         self.assertIn(b'owner authorized for the affected paths', handoff_policy)
         self.assertIn(b'independent confirmation against the final diff', handoff_policy)
+        self.assertIn(b'requires independent plan-checker coverage before implementation', handoff_policy)
         self.assertNotIn(b'The worker fixes them.', handoff_policy)
         auditor_brief = (app / 'docs/agents/test-auditor.md').read_bytes()
         self.assertIn(b'read-only evidence audit prohibits edits and artifact generation', auditor_brief)
@@ -148,9 +155,19 @@ class FrameworkTests(unittest.TestCase):
         review_gates = (app / 'docs/agent-system/03-Review-Gates.md').read_bytes()
         self.assertIn(b'independent reviews in parallel', review_gates)
         self.assertIn(b'independent confirmation against the final diff', review_gates)
+        self.assertIn(b'Every Full-mode plan requires independent coverage', review_gates)
+        self.assertIn(b'P[Full-mode plan]', review_gates)
+        for name in ('08-GSD-Inspired-Workflow.md', '09-Spec-Kit-Inspired-Workflow.md'):
+            workflow = (app / 'docs/agent-system' / name).read_bytes()
+            self.assertIn(b'independent', workflow)
+            self.assertIn(b'plan, scope, and evidence are unchanged', workflow)
+        capabilities = (app / 'tests/unit/agent-system-capabilities.test.ts').read_bytes()
+        self.assertIn(b'.codex/agents/mmms-plan-checker.toml', capabilities)
+        self.assertIn(b'GPT-6.1 Sol | medium', (app / routing).read_bytes())
         self.assertIn(b'docs/exec-plans/active/', (app / '.codex/skills/mingming-engineering/SKILL.md').read_bytes())
         for name in before.keys() - original_roles.keys() - project_edits:
             self.assertEqual((app / name).read_bytes(), before[name], name)
+        self.assertEqual((app / config).stat().st_mode & 0o777, 0o600)
         self.assertEqual(hook.stat().st_mode & 0o777, 0o755)
         installed = self.snapshot(app)
         lock = json.loads(installed['framework.lock'])
@@ -188,6 +205,10 @@ class FrameworkTests(unittest.TestCase):
 
     def test_mmms_failed_write_restores_original_files(self):
         app = self.project_fixture('mmms', 'failed-write')
+        config = '.codex/config.toml'
+        role = '.codex/agents/worker.toml'
+        (app / config).chmod(0o600)
+        (app / role).chmod(0o640)
         before = self.snapshot(app)
         spec = importlib.util.spec_from_file_location('framework', ROOT / 'scripts/framework.py')
         framework = importlib.util.module_from_spec(spec)
@@ -197,10 +218,10 @@ class FrameworkTests(unittest.TestCase):
         write = framework.write
         resolved_app = app.resolve()
 
-        def fail_lock(root, name, data):
+        def fail_lock(root, name, data, mode=0o644):
             if root == resolved_app and name == 'framework.lock':
                 raise OSError('simulated lock write failure')
-            write(root, name, data)
+            write(root, name, data, mode)
 
         mkdtemp = tempfile.mkdtemp
 
@@ -218,7 +239,10 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(framework.main(), 1)
         self.assertIn('simulated lock write failure', diagnostics.getvalue())
         self.assertEqual(self.snapshot(app), before)
-        self.assertEqual(len(self.snapshot(backup)), 22)
+        self.assertEqual(len(self.snapshot(backup)), 25)
+        for root in (app, backup):
+            self.assertEqual((root / config).stat().st_mode & 0o777, 0o600)
+            self.assertEqual((root / role).stat().st_mode & 0o777, 0o640)
 
     def test_mmms_role_contract_reports_missing_role_and_sandbox_drift(self):
         app = self.project_fixture('mmms', 'role-contract')
@@ -303,8 +327,23 @@ class FrameworkTests(unittest.TestCase):
                          before[ui].split(b'## Review decisions and boundaries')[1])
         for name in ('.codex/config.toml', '.codex/skills/sprint-poker-quality-gate/SKILL.md'):
             self.assertEqual((app / name).read_bytes(), before[name])
+        installed = self.snapshot(app)
         self.call(app, 'update', installed=True)
         self.call(app, 'check', installed=True)
+        self.assertEqual(json.loads((app / 'framework.lock').read_text())['version'], self.next)
+        self.call(app, 'update', '--version', self.version, installed=True)
+        self.call(app, 'check', installed=True)
+        self.assertEqual(self.snapshot(app), installed)
+
+    def test_sprint_poker_adoption_source_conflict_leaves_project_unchanged(self):
+        app = self.project_fixture('sprint-poker', 'adoption-conflict')
+        source = app / 'docs/agent-system/MODEL-ROUTING.md'
+        with source.open('ab') as stream:
+            stream.write(b'\nLocal routing exception.\n')
+        before = self.snapshot(app)
+        output = self.call(app, 'install', *self.install_args(), ok=False)
+        self.assertIn('Adoption profile mismatch: docs/agent-system/MODEL-ROUTING.md', output)
+        self.assertEqual(self.snapshot(app), before)
 
     def test_sprint_poker_upgrade_reconciles_known_policy(self):
         app = self.project_fixture('sprint-poker', 'reconciliation')

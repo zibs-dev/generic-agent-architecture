@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -76,7 +77,7 @@ def collect(directory):
     return files
 
 
-def write(root, name, data):
+def write(root, name, data, mode=0o644):
     path = safe(root, name)
     if data is None:
         path.unlink(missing_ok=True)
@@ -87,7 +88,7 @@ def write(root, name, data):
     try:
         with os.fdopen(fd, 'wb') as f:
             f.write(data)
-        os.chmod(tmp, 0o644)
+        os.chmod(tmp, mode)
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
@@ -454,24 +455,27 @@ def apply(args):
         for n,d in changes.items():
             print(('remove ' if d is None else 'write  ')+n)
         return
+    originals = {n: read(root, n) for n in changes}
+    original_modes = {n: stat.S_IMODE(safe(root, n).stat().st_mode)
+                      for n, data in originals.items() if data is not None}
     if backups:
         # Backup outside application repository; never place historical configs/secrets in Git.
         backup_dir = Path(tempfile.mkdtemp(prefix='gaa-adoption-'))
         for n,d in backups.items():
-            write(backup_dir,n,d)
+            write(backup_dir, n, d, original_modes[n])
         print(f'Original colliding files backed up to {backup_dir}; retain for recovery.')
-    originals = {n:read(root,n) for n in changes}
     done = []
     try:
         for n,d in changes.items():
-            write(root,n,d)
+            mode = original_modes.get(n, 0o644) if n in edits else 0o644
+            write(root, n, d, mode)
             done.append(n)
         if drift(root,new_lock) or not integrated(read(root,'AGENTS.md')):
             raise ValueError('Post-install integrity verification failed')
         validate_roles(root,{n:read(root,n) for n in new_lock['files']})
     except Exception:
         for n in reversed(done):
-            write(root,n,originals[n])
+            write(root, n, originals[n], original_modes.get(n, 0o644))
         raise
     print('PASS: release, agent/skill structure, project integration and managed checksums verified.')
     print('Restart Codex to activate. Live agent behavior is not verified by this script. No commit or push performed.')
