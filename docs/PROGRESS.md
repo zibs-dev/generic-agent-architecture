@@ -1,6 +1,12 @@
 # Project progress
 
-Slice 004 is complete. Next is Slice 005 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+Slice 005 is complete. Next is Slice 006 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+
+## Slice 005 closeout
+
+- The [comparison command](TEST_STRATEGY.md#baseline-and-candidate-comparison) pins the stable tag and candidate to full commit IDs. It runs the same trusted fixture, grader and policy against disposable Git projections and reports quality, efficiency and the predeclared improvement. Critical failures and missing evidence block qualification.
+- All 44 framework tests passed. Offline controls verified threshold and verdict precedence, incomplete and unsupported evidence, security and scope failures, stale or incompatible cache data, moved tags, non-data Git objects, repeated ordering and usage-limit exhaustion. Independent review confirmed the cache identity and critical-failure corrections.
+- The [live comparison evidence](evidence/005-baseline-candidate.json) records two requirements-clarification pairs on Codex CLI 0.174.0 using local ChatGPT authentication. The final pair compared stable `v1.2.15` with candidate `ebcb81a`. Both runs invoked `requirements-analyst` and passed all checks. The comparator exited 1 because both quality scores were 100% and the declared one-point improvement was absent. An earlier pair confirmed that the latest stable tag and candidate project to the same evaluated runtime. Neither pair establishes a release qualification.
 
 ## Slice 004 closeout
 

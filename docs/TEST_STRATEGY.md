@@ -42,3 +42,20 @@ python3 scripts/evaluation/run.py --version v1.2.20 --fixture vertical-slice
 Each case defines an inline initial state, task, output contract, forbidden behavior and critical failures. The harness verifies the actual installed roles from runtime metadata and rejects unrelated roles. The evaluator grades the controller and specialist outputs independently of their claims. Evaluated sessions stay read-only. For the vertical slice, the evaluator applies the agreed declarative configuration to one disposable file and exercises its behavior with private test data. The evaluator stores check outcomes without storing the prompts, role answers or grader data.
 
 Run the credential-free framework test suite to verify every case's grader and its negative controls. Live runs are needed to measure actual agent behavior. Use a representative subset when verifying a harness change, and retain every live result when conducting a formal comparison.
+
+## Baseline and candidate comparison
+
+Run the comparator from a trusted checkout. Fetch candidate objects into that repository and pass the full commit ID without checking out or running candidate code. Pin the stable tag to the expected full commit ID from the trusted release record.
+
+```sh
+python3 scripts/evaluation/compare.py \
+  --baseline-tag v1.2.20 --baseline-commit aa996d07daa071ac553112036ae2cddba0bc8b97 \
+  --candidate ebcb81a908500fe34ed869bdac2a587f2f9e073d --improve quality --minimum-improvement 1 \
+  --output comparison.json
+```
+
+By default all eight cases run twice with alternating baseline/candidate order per fixture. Select a smaller set with repeated `--fixture` arguments, change the sample size with `--repetitions`, or explicitly evaluate changed model pins with `--allow-model-changes`. Each evaluation starts a fresh Codex session using the same local ChatGPT login. Select `quality` for a percentage-point gain or a metric name for a relative reduction. An identical evaluated runtime cannot substantiate an improvement. The default 15% efficiency threshold applies per fixture. Use `--efficiency-threshold` to change it or predeclare a reason for a specific increase with `--justify-increase metric=reason`. Cached input tokens are reported and higher cache reuse is allowed.
+
+The JSON report retains every attempt and observed coverage. The text summary goes to stderr. Exit codes are **0** for pass, **1** for fail and **2** for insufficient evidence. Mandatory candidate failures override scores. Unsupported runtime, incomplete evidence and a missing primary efficiency metric prevent a pass. Optional metrics show paired coverage, and efficiency summaries use pairs where both runs passed the quality gates. Dimension scores reflect only the selected fixtures and their observed assertions. Reliability scores track runs with a valid grade or an observed critical failure. Slots with missing evidence remain visible and block a pass.
+
+Opt into baseline reuse with `--cache-dir` pointing to a private, trusted directory outside the evaluated workspaces. Reuse requires matching release commit, runtime payload, CLI executable and version, environment, model configuration, login identity, evaluator sources and policy. Entries expire after 24 hours. Every candidate run is fresh.

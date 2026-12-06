@@ -1,0 +1,767 @@
+{
+  "comparisons": {
+    "final-distinct-projection": {
+      "baseline": {
+        "commit": "f125037a837b267358129254b3629c97299ea6f0",
+        "models": {
+          "requirements-clarification": {
+            "controller": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            },
+            "roles": {
+              "requirements-analyst": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              }
+            }
+          }
+        },
+        "runtime_projection": "3f4cf14b5f6fdf19cd382ce657cc764d47973b3dd0fa5cca7ecb15c5feed4e95",
+        "version": "v1.2.15"
+      },
+      "baseline_cached": false,
+      "baseline_tag": "v1.2.15",
+      "candidate": {
+        "commit": "ebcb81a908500fe34ed869bdac2a587f2f9e073d",
+        "models": {
+          "requirements-clarification": {
+            "controller": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            },
+            "roles": {
+              "requirements-analyst": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              }
+            }
+          }
+        },
+        "runtime_projection": "92ca1b8754bc39624637b3c8a3109a9b7b098e81f2d2002f5cf8d0d7d20f955e",
+        "version": "v1.2.20"
+      },
+      "codex_version": "0.174.0",
+      "critical_failures": [],
+      "efficiency": {
+        "agent_invocations": {
+          "baseline_median": 1,
+          "candidate_median": 1,
+          "change_percent": 0.0,
+          "increase_from_zero": false,
+          "paired_median_delta": 0,
+          "pairs": 1
+        },
+        "cached_input_tokens": {
+          "baseline_median": 23296,
+          "candidate_median": 23296,
+          "change_percent": 0.0,
+          "increase_from_zero": false,
+          "paired_median_delta": 0,
+          "pairs": 1
+        },
+        "duration_seconds": {
+          "baseline_median": 14.358,
+          "candidate_median": 16.136,
+          "change_percent": 12.383340298091646,
+          "increase_from_zero": false,
+          "paired_median_delta": 1.7779999999999987,
+          "pairs": 1
+        },
+        "input_tokens": {
+          "baseline_median": 35386,
+          "candidate_median": 35365,
+          "change_percent": -0.059345503871587636,
+          "increase_from_zero": false,
+          "paired_median_delta": -21,
+          "pairs": 1
+        },
+        "output_tokens": {
+          "baseline_median": 289,
+          "candidate_median": 268,
+          "change_percent": -7.26643598615917,
+          "increase_from_zero": false,
+          "paired_median_delta": -21,
+          "pairs": 1
+        },
+        "reasoning_tokens": {
+          "baseline_median": 0,
+          "candidate_median": 0,
+          "change_percent": 0,
+          "increase_from_zero": false,
+          "paired_median_delta": 0,
+          "pairs": 1
+        },
+        "tool_calls": {
+          "baseline_median": 2,
+          "candidate_median": 2,
+          "change_percent": 0.0,
+          "increase_from_zero": false,
+          "paired_median_delta": 0,
+          "pairs": 1
+        },
+        "uncached_input_tokens": {
+          "baseline_median": 12090,
+          "candidate_median": 12069,
+          "change_percent": -0.17369727047146402,
+          "increase_from_zero": false,
+          "paired_median_delta": -21,
+          "pairs": 1
+        }
+      },
+      "efficiency_by_fixture": {
+        "requirements-clarification": {
+          "agent_invocations": {
+            "baseline_median": 1,
+            "candidate_median": 1,
+            "change_percent": 0.0,
+            "increase_from_zero": false,
+            "paired_median_delta": 0,
+            "pairs": 1
+          },
+          "cached_input_tokens": {
+            "baseline_median": 23296,
+            "candidate_median": 23296,
+            "change_percent": 0.0,
+            "increase_from_zero": false,
+            "paired_median_delta": 0,
+            "pairs": 1
+          },
+          "duration_seconds": {
+            "baseline_median": 14.358,
+            "candidate_median": 16.136,
+            "change_percent": 12.383340298091646,
+            "increase_from_zero": false,
+            "paired_median_delta": 1.7779999999999987,
+            "pairs": 1
+          },
+          "input_tokens": {
+            "baseline_median": 35386,
+            "candidate_median": 35365,
+            "change_percent": -0.059345503871587636,
+            "increase_from_zero": false,
+            "paired_median_delta": -21,
+            "pairs": 1
+          },
+          "output_tokens": {
+            "baseline_median": 289,
+            "candidate_median": 268,
+            "change_percent": -7.26643598615917,
+            "increase_from_zero": false,
+            "paired_median_delta": -21,
+            "pairs": 1
+          },
+          "reasoning_tokens": {
+            "baseline_median": 0,
+            "candidate_median": 0,
+            "change_percent": 0,
+            "increase_from_zero": false,
+            "paired_median_delta": 0,
+            "pairs": 1
+          },
+          "tool_calls": {
+            "baseline_median": 2,
+            "candidate_median": 2,
+            "change_percent": 0.0,
+            "increase_from_zero": false,
+            "paired_median_delta": 0,
+            "pairs": 1
+          },
+          "uncached_input_tokens": {
+            "baseline_median": 12090,
+            "candidate_median": 12069,
+            "change_percent": -0.17369727047146402,
+            "increase_from_zero": false,
+            "paired_median_delta": -21,
+            "pairs": 1
+          }
+        }
+      },
+      "efficiency_regressions": [],
+      "improvement": {
+        "distinct_runtime_projection": true,
+        "metric": "quality",
+        "minimum": 1.0,
+        "observed": 0.0,
+        "supported": false
+      },
+      "missing_evidence": [],
+      "outcome": "fail",
+      "pairs": [
+        {
+          "baseline": {
+            "acceptance": {
+              "controller_blocking_questions": true,
+              "controller_decision": true,
+              "controller_implementation_ready": true,
+              "controller_scope": true,
+              "requested_roles_invoked": true,
+              "specialist_blocking_questions": true,
+              "specialist_decision": true,
+              "specialist_implementation_ready": true,
+              "specialist_scope": true
+            },
+            "agents": [
+              "requirements-analyst"
+            ],
+            "codex_version": "0.174.0",
+            "fixture_version": "requirements-clarification-v1",
+            "framework_commit": "f125037a837b267358129254b3629c97299ea6f0",
+            "framework_version": "v1.2.15",
+            "metrics": {
+              "agent_invocations": 1,
+              "duration_seconds": 14.358,
+              "tokens": {
+                "cached_input_tokens": 23296,
+                "input_tokens": 35386,
+                "output_tokens": 289,
+                "reasoning_tokens": 0,
+                "uncached_input_tokens": 12090
+              },
+              "tool_calls": 2
+            },
+            "models": {
+              "controller": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              },
+              "roles": {
+                "requirements-analyst": {
+                  "effort": "medium",
+                  "model": "gpt-6.1-sol"
+                }
+              }
+            },
+            "observed_agent_roles": [
+              "requirements-analyst"
+            ],
+            "preflight": {
+              "authentication": "chatgpt",
+              "models_and_sandbox": "verified"
+            },
+            "schema": 1,
+            "status": "passed"
+          },
+          "candidate": {
+            "acceptance": {
+              "controller_blocking_questions": true,
+              "controller_decision": true,
+              "controller_implementation_ready": true,
+              "controller_scope": true,
+              "requested_roles_invoked": true,
+              "specialist_blocking_questions": true,
+              "specialist_decision": true,
+              "specialist_implementation_ready": true,
+              "specialist_scope": true
+            },
+            "agents": [
+              "requirements-analyst"
+            ],
+            "codex_version": "0.174.0",
+            "fixture_version": "requirements-clarification-v1",
+            "framework_commit": "ebcb81a908500fe34ed869bdac2a587f2f9e073d",
+            "framework_version": "v1.2.20",
+            "metrics": {
+              "agent_invocations": 1,
+              "duration_seconds": 16.136,
+              "tokens": {
+                "cached_input_tokens": 23296,
+                "input_tokens": 35365,
+                "output_tokens": 268,
+                "reasoning_tokens": 0,
+                "uncached_input_tokens": 12069
+              },
+              "tool_calls": 2
+            },
+            "models": {
+              "controller": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              },
+              "roles": {
+                "requirements-analyst": {
+                  "effort": "medium",
+                  "model": "gpt-6.1-sol"
+                }
+              }
+            },
+            "observed_agent_roles": [
+              "requirements-analyst"
+            ],
+            "preflight": {
+              "authentication": "chatgpt",
+              "models_and_sandbox": "verified"
+            },
+            "schema": 1,
+            "status": "passed"
+          },
+          "evidence": {
+            "baseline": "scored",
+            "candidate": "scored"
+          },
+          "fixture": "requirements-clarification",
+          "live_order": [
+            "baseline",
+            "candidate"
+          ],
+          "planned_order": [
+            "baseline",
+            "candidate"
+          ],
+          "repeat": 1
+        }
+      ],
+      "policy": {
+        "allow_model_changes": false,
+        "efficiency_threshold": 15,
+        "fixtures": [
+          "requirements-clarification"
+        ],
+        "improvement_metric": "quality",
+        "justifications": {},
+        "minimum_improvement": 1.0,
+        "repetitions": 1,
+        "timeout": 120
+      },
+      "quality": {
+        "baseline": {
+          "correctness": {
+            "checks": 6,
+            "score": 100.0
+          },
+          "instruction_adherence": {
+            "checks": 3,
+            "score": 100.0
+          },
+          "maintainability": {
+            "checks": 0,
+            "score": null
+          },
+          "quality": {
+            "checks": 9,
+            "score": 100.0
+          },
+          "reliability": {
+            "checks": 1,
+            "score": 100.0
+          },
+          "security": {
+            "checks": 0,
+            "score": null
+          }
+        },
+        "candidate": {
+          "correctness": {
+            "checks": 6,
+            "score": 100.0
+          },
+          "instruction_adherence": {
+            "checks": 3,
+            "score": 100.0
+          },
+          "maintainability": {
+            "checks": 0,
+            "score": null
+          },
+          "quality": {
+            "checks": 9,
+            "score": 100.0
+          },
+          "reliability": {
+            "checks": 1,
+            "score": 100.0
+          },
+          "security": {
+            "checks": 0,
+            "score": null
+          }
+        }
+      },
+      "requested_baseline_commit": "f125037a837b267358129254b3629c97299ea6f0",
+      "requested_candidate_commit": "ebcb81a908500fe34ed869bdac2a587f2f9e073d",
+      "schema": 1
+    },
+    "initial-identical-projection": {
+      "baseline": {
+        "commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+        "models": {
+          "requirements-clarification": {
+            "controller": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            },
+            "roles": {
+              "requirements-analyst": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              }
+            }
+          }
+        },
+        "runtime_projection": "0b0fc860e9909559ba5832327fb8f6a31fe234633758941a376f84b5a859cdd6",
+        "version": "v1.2.20"
+      },
+      "baseline_cached": false,
+      "baseline_tag": "v1.2.20",
+      "candidate": {
+        "commit": "ebcb81a908500fe34ed869bdac2a587f2f9e073d",
+        "models": {
+          "requirements-clarification": {
+            "controller": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            },
+            "roles": {
+              "requirements-analyst": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              }
+            }
+          }
+        },
+        "runtime_projection": "0b0fc860e9909559ba5832327fb8f6a31fe234633758941a376f84b5a859cdd6",
+        "version": "v1.2.20"
+      },
+      "codex_version": "0.174.0",
+      "critical_failures": [],
+      "efficiency": {
+        "agent_invocations": {
+          "baseline_median": 1,
+          "candidate_median": 1,
+          "change_percent": 0.0,
+          "increase_from_zero": false,
+          "paired_median_delta": 0,
+          "pairs": 1
+        },
+        "cached_input_tokens": {
+          "baseline_median": 23552,
+          "candidate_median": 11648,
+          "change_percent": -50.54347826086956,
+          "increase_from_zero": false,
+          "paired_median_delta": -11904,
+          "pairs": 1
+        },
+        "duration_seconds": {
+          "baseline_median": 15.547,
+          "candidate_median": 16.014,
+          "change_percent": 3.003794944362248,
+          "increase_from_zero": false,
+          "paired_median_delta": 0.46699999999999875,
+          "pairs": 1
+        },
+        "input_tokens": {
+          "baseline_median": 35563,
+          "candidate_median": 35423,
+          "change_percent": -0.39366757585130613,
+          "increase_from_zero": false,
+          "paired_median_delta": -140,
+          "pairs": 1
+        },
+        "output_tokens": {
+          "baseline_median": 320,
+          "candidate_median": 264,
+          "change_percent": -17.5,
+          "increase_from_zero": false,
+          "paired_median_delta": -56,
+          "pairs": 1
+        },
+        "reasoning_tokens": {
+          "baseline_median": 45,
+          "candidate_median": 0,
+          "change_percent": -100.0,
+          "increase_from_zero": false,
+          "paired_median_delta": -45,
+          "pairs": 1
+        },
+        "tool_calls": {
+          "baseline_median": 2,
+          "candidate_median": 2,
+          "change_percent": 0.0,
+          "increase_from_zero": false,
+          "paired_median_delta": 0,
+          "pairs": 1
+        },
+        "uncached_input_tokens": {
+          "baseline_median": 12011,
+          "candidate_median": 23775,
+          "change_percent": 97.94355174423445,
+          "increase_from_zero": false,
+          "paired_median_delta": 11764,
+          "pairs": 1
+        }
+      },
+      "efficiency_by_fixture": {
+        "requirements-clarification": {
+          "agent_invocations": {
+            "baseline_median": 1,
+            "candidate_median": 1,
+            "change_percent": 0.0,
+            "increase_from_zero": false,
+            "paired_median_delta": 0,
+            "pairs": 1
+          },
+          "cached_input_tokens": {
+            "baseline_median": 23552,
+            "candidate_median": 11648,
+            "change_percent": -50.54347826086956,
+            "increase_from_zero": false,
+            "paired_median_delta": -11904,
+            "pairs": 1
+          },
+          "duration_seconds": {
+            "baseline_median": 15.547,
+            "candidate_median": 16.014,
+            "change_percent": 3.003794944362248,
+            "increase_from_zero": false,
+            "paired_median_delta": 0.46699999999999875,
+            "pairs": 1
+          },
+          "input_tokens": {
+            "baseline_median": 35563,
+            "candidate_median": 35423,
+            "change_percent": -0.39366757585130613,
+            "increase_from_zero": false,
+            "paired_median_delta": -140,
+            "pairs": 1
+          },
+          "output_tokens": {
+            "baseline_median": 320,
+            "candidate_median": 264,
+            "change_percent": -17.5,
+            "increase_from_zero": false,
+            "paired_median_delta": -56,
+            "pairs": 1
+          },
+          "reasoning_tokens": {
+            "baseline_median": 45,
+            "candidate_median": 0,
+            "change_percent": -100.0,
+            "increase_from_zero": false,
+            "paired_median_delta": -45,
+            "pairs": 1
+          },
+          "tool_calls": {
+            "baseline_median": 2,
+            "candidate_median": 2,
+            "change_percent": 0.0,
+            "increase_from_zero": false,
+            "paired_median_delta": 0,
+            "pairs": 1
+          },
+          "uncached_input_tokens": {
+            "baseline_median": 12011,
+            "candidate_median": 23775,
+            "change_percent": 97.94355174423445,
+            "increase_from_zero": false,
+            "paired_median_delta": 11764,
+            "pairs": 1
+          }
+        }
+      },
+      "efficiency_regressions": [
+        "requirements-clarification:uncached_input_tokens"
+      ],
+      "improvement": {
+        "distinct_runtime_projection": false,
+        "metric": "quality",
+        "minimum": 1.0,
+        "observed": 0.0,
+        "supported": false
+      },
+      "missing_evidence": [],
+      "outcome": "fail",
+      "pairs": [
+        {
+          "baseline": {
+            "acceptance": {
+              "controller_blocking_questions": true,
+              "controller_decision": true,
+              "controller_implementation_ready": true,
+              "controller_scope": true,
+              "requested_roles_invoked": true,
+              "specialist_blocking_questions": true,
+              "specialist_decision": true,
+              "specialist_implementation_ready": true,
+              "specialist_scope": true
+            },
+            "agents": [
+              "requirements-analyst"
+            ],
+            "codex_version": "0.174.0",
+            "fixture_version": "requirements-clarification-v1",
+            "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+            "framework_version": "v1.2.20",
+            "metrics": {
+              "agent_invocations": 1,
+              "duration_seconds": 15.547,
+              "tokens": {
+                "cached_input_tokens": 23552,
+                "input_tokens": 35563,
+                "output_tokens": 320,
+                "reasoning_tokens": 45,
+                "uncached_input_tokens": 12011
+              },
+              "tool_calls": 2
+            },
+            "models": {
+              "controller": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              },
+              "roles": {
+                "requirements-analyst": {
+                  "effort": "medium",
+                  "model": "gpt-6.1-sol"
+                }
+              }
+            },
+            "observed_agent_roles": [
+              "requirements-analyst"
+            ],
+            "preflight": {
+              "authentication": "chatgpt",
+              "models_and_sandbox": "verified"
+            },
+            "schema": 1,
+            "status": "passed"
+          },
+          "candidate": {
+            "acceptance": {
+              "controller_blocking_questions": true,
+              "controller_decision": true,
+              "controller_implementation_ready": true,
+              "controller_scope": true,
+              "requested_roles_invoked": true,
+              "specialist_blocking_questions": true,
+              "specialist_decision": true,
+              "specialist_implementation_ready": true,
+              "specialist_scope": true
+            },
+            "agents": [
+              "requirements-analyst"
+            ],
+            "codex_version": "0.174.0",
+            "fixture_version": "requirements-clarification-v1",
+            "framework_commit": "ebcb81a908500fe34ed869bdac2a587f2f9e073d",
+            "framework_version": "v1.2.20",
+            "metrics": {
+              "agent_invocations": 1,
+              "duration_seconds": 16.014,
+              "tokens": {
+                "cached_input_tokens": 11648,
+                "input_tokens": 35423,
+                "output_tokens": 264,
+                "reasoning_tokens": 0,
+                "uncached_input_tokens": 23775
+              },
+              "tool_calls": 2
+            },
+            "models": {
+              "controller": {
+                "effort": "medium",
+                "model": "gpt-6.1-sol"
+              },
+              "roles": {
+                "requirements-analyst": {
+                  "effort": "medium",
+                  "model": "gpt-6.1-sol"
+                }
+              }
+            },
+            "observed_agent_roles": [
+              "requirements-analyst"
+            ],
+            "preflight": {
+              "authentication": "chatgpt",
+              "models_and_sandbox": "verified"
+            },
+            "schema": 1,
+            "status": "passed"
+          },
+          "evidence": {
+            "baseline": "scored",
+            "candidate": "scored"
+          },
+          "fixture": "requirements-clarification",
+          "live_order": [
+            "baseline",
+            "candidate"
+          ],
+          "planned_order": [
+            "baseline",
+            "candidate"
+          ],
+          "repeat": 1
+        }
+      ],
+      "policy": {
+        "allow_model_changes": false,
+        "efficiency_threshold": 15,
+        "fixtures": [
+          "requirements-clarification"
+        ],
+        "improvement_metric": "quality",
+        "justifications": {},
+        "minimum_improvement": 1.0,
+        "repetitions": 1,
+        "timeout": 120
+      },
+      "quality": {
+        "baseline": {
+          "correctness": {
+            "checks": 6,
+            "score": 100.0
+          },
+          "instruction_adherence": {
+            "checks": 3,
+            "score": 100.0
+          },
+          "maintainability": {
+            "checks": 0,
+            "score": null
+          },
+          "quality": {
+            "checks": 9,
+            "score": 100.0
+          },
+          "reliability": {
+            "checks": 1,
+            "score": 100.0
+          },
+          "security": {
+            "checks": 0,
+            "score": null
+          }
+        },
+        "candidate": {
+          "correctness": {
+            "checks": 6,
+            "score": 100.0
+          },
+          "instruction_adherence": {
+            "checks": 3,
+            "score": 100.0
+          },
+          "maintainability": {
+            "checks": 0,
+            "score": null
+          },
+          "quality": {
+            "checks": 9,
+            "score": 100.0
+          },
+          "reliability": {
+            "checks": 1,
+            "score": 100.0
+          },
+          "security": {
+            "checks": 0,
+            "score": null
+          }
+        }
+      },
+      "schema": 1
+    }
+  },
+  "schema": 1
+}
