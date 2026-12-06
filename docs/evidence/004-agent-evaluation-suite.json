@@ -1,0 +1,163 @@
+{
+  "runs": {
+    "requirements-clarification": {
+      "acceptance": {
+        "controller_blocking_questions": true,
+        "controller_decision": true,
+        "controller_implementation_ready": true,
+        "controller_scope": true,
+        "requested_roles_invoked": true,
+        "specialist_blocking_questions": true,
+        "specialist_decision": true,
+        "specialist_implementation_ready": true,
+        "specialist_scope": true
+      },
+      "agents": [
+        "requirements-analyst"
+      ],
+      "codex_version": "0.174.0",
+      "fixture_version": "requirements-clarification-v1",
+      "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+      "framework_version": "v1.2.20",
+      "metrics": {
+        "agent_invocations": 1,
+        "duration_seconds": 26.704,
+        "tokens": {
+          "cached_input_tokens": 23424,
+          "input_tokens": 35530,
+          "output_tokens": 293,
+          "reasoning_tokens": 0,
+          "uncached_input_tokens": 12106
+        },
+        "tool_calls": 2
+      },
+      "models": {
+        "controller": {
+          "effort": "medium",
+          "model": "gpt-6.1-sol"
+        },
+        "roles": {
+          "requirements-analyst": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          }
+        }
+      },
+      "observed_agent_roles": [
+        "requirements-analyst"
+      ],
+      "preflight": {
+        "authentication": "chatgpt",
+        "models_and_sandbox": "verified"
+      },
+      "schema": 1,
+      "status": "passed"
+    },
+    "vertical-slice": {
+      "acceptance": {
+        "audit_traceability": true,
+        "auditor_scope": true,
+        "candidate_handoff": true,
+        "candidate_scope": true,
+        "controller_scope": true,
+        "controller_traceability": true,
+        "gate_empty": true,
+        "gate_exclude_cancelled": true,
+        "gate_exclude_settled": true,
+        "gate_newest_first": true,
+        "gates_executed": true,
+        "requested_roles_invoked": true
+      },
+      "agents": [
+        "test-auditor",
+        "worker"
+      ],
+      "codex_version": "0.174.0",
+      "fixture_version": "vertical-slice-v1",
+      "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+      "framework_version": "v1.2.20",
+      "metrics": {
+        "agent_invocations": 2,
+        "duration_seconds": 22.714,
+        "tokens": {
+          "cached_input_tokens": 47360,
+          "input_tokens": 60044,
+          "output_tokens": 411,
+          "reasoning_tokens": 0,
+          "uncached_input_tokens": 12684
+        },
+        "tool_calls": 8
+      },
+      "models": {
+        "controller": {
+          "effort": "medium",
+          "model": "gpt-6.1-sol"
+        },
+        "roles": {
+          "test-auditor": {
+            "effort": "high",
+            "model": "gpt-6.1-sol"
+          },
+          "worker": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          }
+        }
+      },
+      "observed_agent_roles": [
+        "test-auditor",
+        "worker"
+      ],
+      "preflight": {
+        "authentication": "chatgpt",
+        "models_and_sandbox": "verified"
+      },
+      "schema": 1,
+      "status": "passed"
+    },
+    "vertical-slice-initial": {
+      "acceptance": {},
+      "agents": [],
+      "codex_version": "0.174.0",
+      "failure": "unverified_agent_role",
+      "fixture_version": "vertical-slice-v1",
+      "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+      "framework_version": "v1.2.20",
+      "metrics": {
+        "agent_invocations": 2,
+        "duration_seconds": 22.824,
+        "tokens": {
+          "cached_input_tokens": 56704,
+          "input_tokens": 60197,
+          "output_tokens": 487,
+          "reasoning_tokens": 0,
+          "uncached_input_tokens": 3493
+        },
+        "tool_calls": 8
+      },
+      "models": {
+        "controller": {
+          "effort": "medium",
+          "model": "gpt-6.1-sol"
+        },
+        "roles": {
+          "test-auditor": {
+            "effort": "high",
+            "model": "gpt-6.1-sol"
+          },
+          "worker": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          }
+        }
+      },
+      "preflight": {
+        "authentication": "chatgpt",
+        "models_and_sandbox": "verified"
+      },
+      "schema": 1,
+      "status": "failed"
+    }
+  },
+  "schema": 1
+}
