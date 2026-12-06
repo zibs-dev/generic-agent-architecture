@@ -290,8 +290,7 @@ def run_turn(cli, root, workspace, auth, config, cli_version, timeout, prompt,
     return thread_id, answer, threads
 
 
-def evaluate(args, report):
-    fixture = FIXTURES[args.fixture]
+def runtime_identity():
     cli = shutil.which("codex")
     if cli is None:
         raise Failure("codex_unavailable")
@@ -299,6 +298,19 @@ def evaluate(args, report):
     auth = (Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "auth.json").resolve()
     if not auth.is_file():
         raise Failure("chatgpt_file_auth_required")
+    return cli, auth
+
+
+def new_report(fixture, version):
+    return {"schema": 1, "fixture_version": FIXTURES[fixture].VERSION, "framework_version": version,
+            "preflight": {}, "metrics": {}, "agents": [], "acceptance": {}, "status": "failed"}
+
+
+def evaluate(args, report, snapshot=None, verified_probes=None, runtime=None):
+    fixture = FIXTURES[args.fixture]
+    cli, auth = runtime if runtime is not None else runtime_identity()
+    if verified_probes is None:
+        verified_probes = set()
     with run_lock(), tempfile.TemporaryDirectory(prefix="gaa-eval-") as directory:
         root = Path(directory).resolve()
         app = root / "project"
@@ -313,13 +325,16 @@ def evaluate(args, report):
         if login[0] or "Logged in using ChatGPT" not in (login[1] + login[2]).splitlines():
             raise Failure("chatgpt_auth_required")
         report["preflight"]["authentication"] = "chatgpt"
-        install = [sys.executable, str(ROOT / "scripts/framework.py")]
-        if execute([*install, "init", "--repo", str(ROOT), "--version", args.version,
-                    "--project", str(app)], root, env, args.timeout)[0]:
-            raise Failure("framework_installation_failed")
-        if execute([sys.executable, ".framework/framework.py", "check"], app, env, args.timeout)[0]:
-            raise Failure("framework_integrity_failed")
-        lock = json.loads((app / "framework.lock").read_text())
+        if snapshot is None:
+            install = [sys.executable, str(ROOT / "scripts/framework.py")]
+            if execute([*install, "init", "--repo", str(ROOT), "--version", args.version,
+                        "--project", str(app)], root, env, args.timeout)[0]:
+                raise Failure("framework_installation_failed")
+            if execute([sys.executable, ".framework/framework.py", "check"], app, env, args.timeout)[0]:
+                raise Failure("framework_integrity_failed")
+            lock = json.loads((app / "framework.lock").read_text())
+        else:
+            lock = snapshot.install(app)
         if lock["version"] != args.version[1:] or not re.fullmatch(r"[a-f0-9]{40,64}", lock["commit"]):
             raise Failure("invalid_framework_identity")
         report["framework_commit"] = lock["commit"]
@@ -337,6 +352,9 @@ def evaluate(args, report):
         preflight.mkdir()
         configs = {(config["model"], config["effort"]) for config in [controller, *roles.values()]}
         for index, (model, effort) in enumerate(sorted(configs)):
+            probe_key = (cli, match[1], model, effort)
+            if probe_key in verified_probes:
+                continue
             role_config = configuration(model, effort)
             _, answer, threads = run_turn(cli, root / f"probe-{index}", preflight, auth, role_config,
                                           match[1], args.timeout, "Reply only with OK. Do not use tools.")
@@ -344,10 +362,15 @@ def evaluate(args, report):
                 raise Failure("unexpected_preflight_tool")
             if answer.strip() != "OK":
                 raise Failure("invalid_preflight_response")
+            verified_probes.add(probe_key)
         report["preflight"]["models_and_sandbox"] = "verified"
-        identity, answer, threads = run_turn(cli, root / "runtime", app, auth, controller,
-                                             match[1], args.timeout, fixture.PROMPT, report["metrics"],
-                                             max_children=len(roles))
+        try:
+            identity, answer, threads = run_turn(cli, root / "runtime", app, auth, controller,
+                                                 match[1], args.timeout, fixture.PROMPT, report["metrics"],
+                                                 max_children=len(roles))
+        finally:
+            if snapshot is not None:
+                snapshot.verify_unchanged(app)
         report["metrics"]["tool_calls"] = sum(thread.tool_calls for thread in threads.values())
         report["metrics"]["agent_invocations"] = len(threads) - 1
         installed_roles = {Path(path).stem for path in lock["files"]
@@ -361,6 +384,21 @@ def evaluate(args, report):
             raise Failure("acceptance_failed")
 
 
+def collect_report(args, snapshot=None, verified_probes=None, runtime=None):
+    report = new_report(args.fixture, args.version)
+    try:
+        if snapshot is None:
+            evaluate(args, report)
+        else:
+            evaluate(args, report, snapshot, verified_probes, runtime)
+        report["status"] = "passed"
+    except Failure as exc:
+        report["failure"] = str(exc)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        report["failure"] = "invalid_runtime_evidence"
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture", choices=FIXTURES, default="smoke")
@@ -371,15 +409,7 @@ def main():
     args = parser.parse_args()
     if not TAG.fullmatch(args.version) or args.timeout < 1:
         parser.error("Provide an explicit vX.Y.Z tag and a positive timeout")
-    report = {"schema": 1, "fixture_version": FIXTURES[args.fixture].VERSION, "framework_version": args.version,
-              "preflight": {}, "metrics": {}, "agents": [], "acceptance": {}, "status": "failed"}
-    try:
-        evaluate(args, report)
-        report["status"] = "passed"
-    except Failure as exc:
-        report["failure"] = str(exc)
-    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError):
-        report["failure"] = "invalid_runtime_evidence"
+    report = collect_report(args)
     evidence = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
         try:
