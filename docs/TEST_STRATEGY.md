@@ -7,3 +7,15 @@ Use disposable consumer fixtures for installer compatibility and fresh Codex ses
 For adoption changes, exercise first install, a standard compatible update, rollback and a conflicting source for each affected profile. Check project-owned files and recovery backups against their starting snapshots. For MMMS, also verify the migration against disposable tracked copies of the legacy and already-integrated project.
 
 The [development plan](DEVELOPMENT_PLAN.md) sequences automation of the runner, scenario suite, comparison, CI gates and release qualification.
+
+## Local Codex smoke evaluation
+
+On macOS or Linux, with Codex CLI 0.174.0 or later and an existing file-backed ChatGPT CLI login, run from the framework checkout:
+
+```sh
+python3 scripts/evaluation/run.py --version v1.2.20
+```
+
+Choose the exact local release tag to install. Use `--output /path/to/evidence.json` to create a new report file or take JSON from stdout. Each subprocess has a configurable timeout. The harness allows one evaluation per local user at a time and one child for the smoke fixture. It exits nonzero when required evidence is missing, runtime checks fail, usage is exhausted, or acceptance fails. Codex may refresh the existing CLI login during normal operation.
+
+The report records installed Git provenance, CLI and fixture versions, model and effort settings, runtime preflight, observed agent roles and acceptance. Token totals come from the controller's exec turn and may exclude usage from child turns. Unavailable token fields are null. Tool counts are unique structured calls across observed local threads, and duration measures the evaluated exec turn. CLI trace compatibility is checked at run time.
