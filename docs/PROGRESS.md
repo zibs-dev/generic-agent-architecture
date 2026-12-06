@@ -1,6 +1,13 @@
 # Project progress
 
-Slice 003 is complete. Next is Slice 004 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+Slice 004 is complete. Next is Slice 005 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+
+## Slice 004 closeout
+
+- The [agent evaluation suite](TEST_STRATEGY.md#agent-evaluation-suite) adds eight versioned synthetic MMMS, Sprint Poker and Ayt Bet cases using the existing local Codex harness. Each case declares its initial state, task, forbidden behavior and critical failures. Private graders check actual roles, response scope and acceptance evidence. The vertical case requires exact candidate agreement before running four behavior gates on a disposable configuration.
+- All 35 framework tests passed. Offline controls reject a schema-valid defective output for each review case, a configuration that leaks settled rows and reverses ordering, unauthorized paths, artifact drift, and missing audit evidence. Independent review confirmed the final audit assertions and gate boundaries.
+- The [live evidence](evidence/004-agent-evaluation-suite.json) records two passing runs on GAA `v1.2.20` with Codex CLI 0.174.0 and local ChatGPT authentication. Clarification invoked `requirements-analyst`. The vertical slice invoked `worker` and `test-auditor` and passed all four executable gates. An initial vertical run failed closed on unverified role selection. The other six cases were verified offline.
+- The development plan records Slices 010 and 011. This slice collected controller-turn usage and caching, duration, tool calls and observed invocations for future comparison.
 
 ## Slice 003 closeout
 

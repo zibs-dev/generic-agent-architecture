@@ -128,6 +128,23 @@ class EvaluationTests(unittest.TestCase):
                 with self.assertRaisesRegex(runner.Failure, "concurrency_limit"), runner.run_lock():
                     self.fail("a concurrent evaluation acquired the lock")
 
+    def test_selective_delegation_rejects_extra_and_unlisted_roles(self):
+        threads = {
+            "root": runner.Thread(None, [], "controller", 0),
+            "child": runner.Thread({"agent_role": "reviewer", "parent_thread_id": "root", "depth": 1},
+                                   [], "specialist", 0),
+            "other": runner.Thread({"agent_role": "private text", "parent_thread_id": "root", "depth": 1},
+                                   [], "other", 0),
+        }
+        roles = {"reviewer": {}}
+        workspace = Path.cwd()
+        self.assertEqual(runner.recorded_role_names(threads, "root", roles), ["reviewer", "unverified"])
+        with self.assertRaisesRegex(runner.Failure, "agent_invocation_limit"):
+            runner.agent_evidence(threads, "root", roles, (workspace,), workspace)
+        del threads["child"]
+        with self.assertRaisesRegex(runner.Failure, "unverified_agent_role"):
+            runner.agent_evidence(threads, "root", roles, (workspace,), workspace)
+
     def test_private_cli_configuration_and_independent_grading(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -145,6 +162,10 @@ class EvaluationTests(unittest.TestCase):
             self.assertIn("shell_tool", command)
             self.assertIn('default_permissions="gaa_eval"', command)
             self.assertEqual(command[-1], "-")
+            multi_role = runner.codex_command("codex", root, {"model": "test", "effort": "medium"},
+                                              max_children=2)
+            self.assertIn("agents.max_threads=3", multi_role)
+            self.assertIn("agents.max_depth=1", multi_role)
         self.assertTrue(all(runner.smoke.grade(" reporting\n", {"explorer": "reporting"}).values()))
         self.assertFalse(runner.smoke.grade("explorer says reporting", {})["paused_component"])
         self.assertFalse(runner.smoke.grade("reporting", {"explorer": "calendar"})["explorer_result"])

@@ -1,4 +1,4 @@
-"""Evaluate the built-in smoke fixture against a locally tagged GAA release."""
+"""Evaluate a versioned fixture against a locally tagged GAA release."""
 
 import argparse
 from contextlib import contextmanager
@@ -17,6 +17,7 @@ import time
 import tomllib
 
 import smoke
+from cases import CASES
 
 ROOT = Path(__file__).resolve().parents[2]
 TAG = re.compile(r"v\d+\.\d+\.\d+")
@@ -33,7 +34,7 @@ TOKEN_FIELDS = {"input_tokens": "input_tokens",
                 "output_tokens": "output_tokens",
                 "reasoning_tokens": "reasoning_output_tokens"}
 LOCK_PATH = Path("/tmp") / f"gaa-codex-eval-{os.getuid()}.lock"
-FIXTURES = {"smoke": smoke}
+FIXTURES = {"smoke": smoke, **CASES}
 DISABLED_HOST_WARNING = (
     "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; "
     "enable `features.code_mode_host` and install `codex-code-mode-host`."
@@ -216,13 +217,23 @@ def agent_evidence(threads, controller, roles, readable_paths, home):
     return observed
 
 
+def recorded_role_names(threads, controller, installed_roles):
+    """Keep useful diagnostics on rejected launches without retaining model text."""
+    names = []
+    for identity, thread in threads.items():
+        if identity != controller:
+            role = (thread.spawn or {}).get("agent_role")
+            names.append(role if isinstance(role, str) and role in installed_roles else "unverified")
+    return sorted(names)
+
+
 def configuration(model, effort):
     if not isinstance(model, str) or not MODEL.fullmatch(model) or effort not in EFFORTS:
         raise Failure("invalid_model_configuration")
     return {"model": model, "effort": effort}
 
 
-def codex_command(cli, workspace, config):
+def codex_command(cli, workspace, config, max_children=1):
     command = [cli, "exec", "--json", "--ignore-rules",
                "--skip-git-repo-check", "--trust",
                "--cd", str(workspace), "--model", config["model"],
@@ -233,7 +244,7 @@ def codex_command(cli, workspace, config):
                "-c", 'permissions.gaa_eval.filesystem={":minimal"="read", '
                      f'{json.dumps(str(workspace))}="read", {json.dumps(cli)}="read"}}',
                "-c", 'permissions.gaa_eval.network.enabled=false',
-               "-c", 'agents.max_threads=2', "-c", 'agents.max_depth=1',
+               "-c", f'agents.max_threads={max_children + 1}', "-c", 'agents.max_depth=1',
                "-c", f'model_reasoning_effort="{config["effort"]}"']
     for feature in DISABLED:
         command.extend(("--disable", feature))
@@ -260,11 +271,12 @@ def private_environment(home, auth):
     return {**env, "CODEX_HOME": str(home), "HOME": str(home)}
 
 
-def run_turn(cli, root, workspace, auth, config, cli_version, timeout, prompt, evidence=None):
+def run_turn(cli, root, workspace, auth, config, cli_version, timeout, prompt,
+             evidence=None, max_children=0):
     env = private_environment(root, auth)
     start = time.monotonic()
     try:
-        result = execute(codex_command(cli, workspace, config), workspace, env, timeout, prompt)
+        result = execute(codex_command(cli, workspace, config, max_children), workspace, env, timeout, prompt)
     finally:
         if evidence is not None:
             evidence["duration_seconds"] = round(time.monotonic() - start, 3)
@@ -334,9 +346,13 @@ def evaluate(args, report):
                 raise Failure("invalid_preflight_response")
         report["preflight"]["models_and_sandbox"] = "verified"
         identity, answer, threads = run_turn(cli, root / "runtime", app, auth, controller,
-                                             match[1], args.timeout, fixture.PROMPT, report["metrics"])
+                                             match[1], args.timeout, fixture.PROMPT, report["metrics"],
+                                             max_children=len(roles))
         report["metrics"]["tool_calls"] = sum(thread.tool_calls for thread in threads.values())
         report["metrics"]["agent_invocations"] = len(threads) - 1
+        installed_roles = {Path(path).stem for path in lock["files"]
+                           if Path(path).parent.as_posix() == ".codex/agents" and path.endswith(".toml")}
+        report["observed_agent_roles"] = recorded_role_names(threads, identity, installed_roles)
         observed = agent_evidence(threads, identity, roles, (app, cli), root / "runtime")
         report["agents"] = sorted(observed)
         report["acceptance"] = {"requested_roles_invoked": report["agents"] == sorted(roles),
