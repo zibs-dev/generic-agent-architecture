@@ -59,3 +59,7 @@ By default all eight cases run twice with alternating baseline/candidate order p
 The JSON report retains every attempt and observed coverage. The text summary goes to stderr. Exit codes are **0** for pass, **1** for fail and **2** for insufficient evidence. Mandatory candidate failures override scores. Unsupported runtime, incomplete evidence and a missing primary efficiency metric prevent a pass. Optional metrics show paired coverage, and efficiency summaries use pairs where both runs passed the quality gates. Dimension scores reflect only the selected fixtures and their observed assertions. Reliability scores track runs with a valid grade or an observed critical failure. Slots with missing evidence remain visible and block a pass.
 
 Opt into baseline reuse with `--cache-dir` pointing to a private, trusted directory outside the evaluated workspaces. Reuse requires matching release commit, runtime payload, CLI executable and version, environment, model configuration, login identity, evaluator sources and policy. Entries expire after 24 hours. Every candidate run is fresh.
+
+## Hosted PR gates
+
+GitHub Actions runs deterministic validation and independently verifies signed comparisons for applicable changes. Read the [release policy](../RELEASE_QUALITY.md#pr-quality-gates) for category requirements and the [GitHub setup and contributor workflow](CI_QUALITY_GATES.md) for the signed submission command.

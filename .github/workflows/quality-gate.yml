@@ -1,0 +1,206 @@
+name: Trusted PR quality gate
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, edited]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open PR number to revalidate
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: gaa-quality-${{ (github.event_name != 'issue_comment' || (github.event.issue.pull_request && github.event.comment.user.login == vars.GAA_EVIDENCE_LOGIN && (github.event.action != 'created' || startsWith(github.event.comment.body, '<!-- gaa-qualification-v1 -->')))) && (github.event.pull_request.number || github.event.issue.number || inputs.pr) || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  context:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request &&
+      github.event.comment.user.login == vars.GAA_EVIDENCE_LOGIN &&
+      (github.event.action != 'created' ||
+      startsWith(github.event.comment.body, '<!-- gaa-qualification-v1 -->'))))
+    runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.context.outputs.pr }}
+      head: ${{ steps.context.outputs.head }}
+      base: ${{ steps.context.outputs.base }}
+      binding: ${{ steps.context.outputs.binding }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+        run: |
+          binding=$(python3 scripts/quality_gate.py context --repo "$GITHUB_REPOSITORY" --pr "$PR")
+          {
+            echo "pr=$(jq -r .pr <<< "$binding")"
+            echo "head=$(jq -r .head <<< "$binding")"
+            echo "base=$(jq -r .base <<< "$binding")"
+            echo "binding=$binding"
+          } >> "$GITHUB_OUTPUT"
+
+  pending:
+    needs: context
+    runs-on: ubuntu-latest
+    environment: gaa-quality-gate
+    permissions: {}
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GAA_STATUS_APP_ID }}
+          private-key: ${{ secrets.GAA_STATUS_APP_PRIVATE_KEY }}
+          permission-statuses: write
+      - env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          HEAD_SHA: ${{ needs.context.outputs.head }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f context=gaa/quality-gate -f state=pending -f description='Trusted validation in progress' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  deterministic:
+    needs: [context, pending]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.context.outputs.base }}
+          path: policy
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ needs.context.outputs.pr }}/head
+          path: candidate
+          persist-credentials: false
+      - name: Run candidate and protected deterministic suites in isolated containers
+        env:
+          HEAD_SHA: ${{ needs.context.outputs.head }}
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$HEAD_SHA"
+          docker pull python:3.11-bookworm
+          result=0
+          for suite in candidate protected; do
+            echo "Running $suite deterministic tests"
+            if ! docker run --rm --network none --read-only --cap-drop ALL \
+              --security-opt no-new-privileges --pids-limit 128 --memory 2g \
+              --user 65534:65534 --tmpfs /tmp:exec,mode=1777,size=768m \
+              --mount "type=bind,source=$PWD/candidate,target=/candidate,readonly" \
+              --mount "type=bind,source=$PWD/policy/tests,target=/protected-tests,readonly" \
+              -e HOME=/tmp python:3.11-bookworm sh -eu -c '
+                mkdir /tmp/project
+                cp -R /candidate/. /tmp/project/
+                cd /tmp/project
+                if [ "$1" = protected ]; then
+                  rm -rf tests
+                  cp -R /protected-tests tests
+                fi
+                python -I - <<PY
+          import sys, unittest
+          suite = unittest.defaultTestLoader.discover("tests")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.testsRun or not result.wasSuccessful() or result.skipped:
+              sys.exit(1)
+          print("GAA_DETERMINISTIC_COMPLETE")
+          PY
+              ' sh "$suite" > "$RUNNER_TEMP/gaa-$suite.log" 2>&1 ||
+              ! grep -Fxq GAA_DETERMINISTIC_COMPLETE "$RUNNER_TEMP/gaa-$suite.log"; then
+              echo "$suite deterministic tests failed"
+              result=1
+            else
+              echo "$suite deterministic tests passed"
+            fi
+          done
+          exit "$result"
+
+  verdict:
+    needs: [context, pending, deterministic]
+    if: ${{ always() && !cancelled() && needs.context.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: gaa-quality-gate
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.context.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - id: gate
+        name: Validate evidence using trusted base policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BINDING: ${{ needs.context.outputs.binding }}
+          HEAD_SHA: ${{ needs.context.outputs.head }}
+          PR: ${{ needs.context.outputs.pr }}
+          BASELINE_TAG: ${{ vars.GAA_BASELINE_TAG }}
+          BASELINE_COMMIT: ${{ vars.GAA_BASELINE_COMMIT }}
+          CODEX_VERSION: ${{ vars.GAA_CODEX_VERSION }}
+          GAA_EVIDENCE_LOGIN: ${{ vars.GAA_EVIDENCE_LOGIN }}
+          GAA_EVIDENCE_PUBLIC_KEY: ${{ vars.GAA_EVIDENCE_PUBLIC_KEY }}
+          TESTS: ${{ needs.deterministic.result }}
+          PENDING: ${{ needs.pending.result }}
+        run: |
+          printf '%s\n' "$BINDING" > "$RUNNER_TEMP/gaa-pr.json"
+          # Read candidate Git objects only. Never check out or run candidate code in this job.
+          gh auth setup-git --hostname github.com
+          if git fetch --no-tags origin "refs/pull/$PR/head" &&
+            test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA" &&
+            python scripts/quality_gate.py verify --context "$RUNNER_TEMP/gaa-pr.json" \
+              --baseline-tag "$BASELINE_TAG" --baseline-commit "$BASELINE_COMMIT" \
+              --codex-version "$CODEX_VERSION" &&
+            test "$TESTS" = success && test "$PENDING" = success; then
+            echo "state=success" >> "$GITHUB_OUTPUT"
+            echo 'Trusted quality gate passed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "state=failure" >> "$GITHUB_OUTPUT"
+            echo 'Trusted quality gate failed. See evidence and deterministic test steps.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - id: token
+        if: always()
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GAA_STATUS_APP_ID }}
+          private-key: ${{ secrets.GAA_STATUS_APP_PRIVATE_KEY }}
+          permission-statuses: write
+      - name: Publish the required commit status
+        if: always()
+        env:
+          READ_TOKEN: ${{ github.token }}
+          STATUS_TOKEN: ${{ steps.token.outputs.token }}
+          HEAD_SHA: ${{ needs.context.outputs.head }}
+          BINDING: ${{ needs.context.outputs.binding }}
+          PR: ${{ needs.context.outputs.pr }}
+          STATE: ${{ steps.gate.outputs.state }}
+        run: |
+          state=failure
+          # Refuse to publish a stale success if the PR changed during the tests.
+          current=$(GH_TOKEN="$READ_TOKEN" python scripts/quality_gate.py context --repo "$GITHUB_REPOSITORY" --pr "$PR" --unique-head) || current=
+          if [ "$STATE" = success ] && [ "$current" = "$BINDING" ]; then
+            state=success
+          fi
+          GH_TOKEN="$STATUS_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f context=gaa/quality-gate -f state="$state" -f description="Trusted quality gate $state" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          test "$state" = success
