@@ -1,5 +1,18 @@
 # Release quality gate
 
+## PR quality gates
+
+Every PR requires deterministic framework validation. Classification applies the union of affected categories. Agent-facing documentation is behavioral. Unknown paths require behavioral and framework checks.
+
+| Category | Additional evidence |
+|---|---|
+| Behavioral | Run the affected agent evaluations and compare against an immutable baseline. Require passing mandatory checks and evidence for the declared improvement. |
+| Efficiency | Compare measured metrics against the baseline. Require the declared improvement and preserve mandatory quality checks. |
+| Framework | Exercise migration and compatibility coverage when installation, upgrade, reconciliation, or managed integration paths change. |
+| Documentation | Validate the change with the deterministic framework checks. Purely non-behavioral documentation requires no Codex evaluation. |
+
+Trusted CI verifies signed evidence submitted by the local ChatGPT-backed evaluator. It binds evidence to the exact PR head and base, pinned baseline, policy, runtime and model configuration. Missing, stale, incompatible or insufficient evidence blocks the applicable gate. Review the [configuration and qualification workflow](docs/CI_QUALITY_GATES.md).
+
 Before tagging, run `python3 -m unittest discover -s tests -v`. Exercise clean init, upgrade, rollback, adoption, malformed payload and collisions. Preserve baseline roles, lifecycle, independent verification, domain overlays and model policy unless the release explicitly changes them. Installation checks verify structure and known integration advisories. Review the project's selected roles, role authority and mandatory gates before live evaluation.
 
 Run `git diff --cached --check` on staged release changes. For a vendor import, document any retained upstream whitespace findings and also run the staged check excluding the unchanged upstream material. Check local changes to the vendor bundle for whitespace separately.

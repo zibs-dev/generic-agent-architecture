@@ -1,6 +1,12 @@
 # Project progress
 
-Slice 005 is complete. Next is Slice 006 in the [development plan](DEVELOPMENT_PLAN.md). No blockers are recorded.
+Slice 006 is implemented and verified locally. GitHub activation and hosted verification require the [one-time repository setup](CI_QUALITY_GATES.md#one-time-github-configuration). Slice 007 is next in the [development plan](DEVELOPMENT_PLAN.md).
+
+## Slice 006 closeout
+
+- The [PR quality policy](../RELEASE_QUALITY.md#pr-quality-gates) selects the union of category requirements. Trusted CI adds protected deterministic checks and publishes the `gaa/quality-gate` status. The local qualifier signs evidence for the exact PR head, base and evaluation policy using the existing ChatGPT-backed Codex runner.
+- All 52 framework tests passed. Eight new tests covered classification, mixed requirements, fixture selection, actual SSH signatures, tampering, stale and replayed submissions, unsupported or missing comparison evidence, verdict recomputation and explicit non-applicability. Workflow YAML and both shell layers parsed. The extracted deterministic runner accepted a passing synthetic candidate suite and blocked a failing protected suite. Independent review confirmed the runner quoting and evidence edit handling fixes.
+- No GitHub settings were changed and no hosted workflow or PR evidence submission was executed. Docker engine access was unavailable for local container verification. The App-authored status, hosted container and branch-protection setup remain unverified. GitHub retains the last published status between validations, so the [developer workflow](CI_QUALITY_GATES.md#developer-workflow) explains revalidation when evidence expires.
 
 ## Slice 005 closeout
 
