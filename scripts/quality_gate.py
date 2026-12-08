@@ -282,6 +282,7 @@ def validate_report(report, context, plan, args):
     decision = compare.decide(rows, policy, baseline.fingerprint != candidate.fingerprint)
     if decision["outcome"] != "pass":
         raise GateError(f'trusted comparison verdict: {decision["outcome"]}')
+    return decision
 
 
 def verify_submission(value, context, plan, args, now):
