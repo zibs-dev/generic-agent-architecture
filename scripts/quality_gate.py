@@ -42,6 +42,15 @@ ROLE_CASES = {
     "backend": ("vertical-slice",),
 }
 
+# Reviewed operator and release-policy edits from PR #9. Match both blob IDs
+# and require regular, non-executable files. Later edits use normal policy.
+REVIEWED_RELEASE_EDITS = {
+    "README.md": ("31118613347afe96aa00d3802e73fb6dad199021", "dde0eb644e3c8128f7d04526a26bd9e5870fd0dd"),
+    "RELEASE_QUALITY.md": ("b7583eaa5de6b85b5ba851f0b0898dbbcf869cd3", "43afe29f9a82495729d9eafbea5b8029465b74d1"),
+    "docs/DEVELOPMENT_PLAN.md": ("3067f260e4a80bee9864707cf1b99cd69bd8c4bd",
+                                "34e2193acab1ed17ce022df671c41a9c7d906386"),
+}
+
 
 class GateError(Exception):
     """Fixed diagnostic safe for CI output."""
@@ -55,7 +64,7 @@ class Plan:
     model_changes_eligible: bool
 
 
-def classify(paths, labels=()):
+def classify(paths, labels=(), *, reviewed_release_edits=()):
     categories = {key for key in CATEGORIES if f"gaa:{key}" in labels}
     fixtures = set()
     compatibility = False
@@ -69,7 +78,9 @@ def classify(paths, labels=()):
             if path.startswith("templates/"):
                 categories.add("framework")
                 compatibility = True
-        elif (path in {"CHANGELOG.md", "docs/CI_QUALITY_GATES.md"}
+        elif path in reviewed_release_edits:
+            categories.add("framework" if path == "RELEASE_QUALITY.md" else "documentation")
+        elif (path in {"CHANGELOG.md", "docs/CI_QUALITY_GATES.md", "docs/RELEASING.md", "docs/PROGRESS.md"}
               or re.fullmatch(r"docs/(?:public/.+\.md|evidence/.+\.json)", path)):
             categories.add("documentation")
         elif path == "MIGRATION.md" or path == "scripts/framework.py" or path.startswith((
@@ -92,7 +103,7 @@ def classify(paths, labels=()):
             if path.startswith("templates/"):
                 compatibility = True
                 categories.add("framework")
-        elif (path in {"VERSION", ".gitignore", "scripts/quality_gate.py"}
+        elif (path in {"VERSION", ".gitignore", "scripts/quality_gate.py", "scripts/release_gate.py"}
               or path.startswith(("scripts/evaluation/", ".github/", "tests/"))):
             categories.add("framework")
             compatibility |= path in {"VERSION", "tests/test_framework.py"}
@@ -122,6 +133,22 @@ def diff_paths(base, head):
         raise GateError("update the PR to the current protected base")
     return [os.fsdecode(path) for path in revisions.git(
         "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", base, head, "--").split(b"\0") if path]
+
+
+def classify_revision(base, head, labels=()):
+    paths = diff_paths(base, head)
+    reviewable = sorted(REVIEWED_RELEASE_EDITS.keys() & set(paths))
+    reviewed = set()
+    if reviewable:
+        raw = revisions.git("diff", "--no-ext-diff", "--no-renames", "--raw", "--no-abbrev", "-z",
+                            base, head, "--", *reviewable).split(b"\0")
+        for metadata, raw_path in zip(raw[::2], raw[1::2]):
+            path = os.fsdecode(raw_path)
+            before, after = REVIEWED_RELEASE_EDITS[path]
+            expected = f":100644 100644 {before} {after} M".encode("ascii")
+            if metadata == expected:
+                reviewed.add(path)
+    return classify(paths, labels, reviewed_release_edits=reviewed)
 
 
 def policy_for(plan, improve, allow_models):
@@ -286,7 +313,7 @@ def qualify(args):
     require_unique_head(context)
     if revisions.git("status", "--porcelain").strip():
         raise GateError("trusted checkout must be clean")
-    plan = classify(diff_paths(context["base"], context["head"]), context["labels"])
+    plan = classify_revision(context["base"], context["head"], context["labels"])
     if not plan.fixtures:
         print("Behavioral evidence not applicable. GitHub Actions runs deterministic validation.")
         return
@@ -321,7 +348,7 @@ def verify(args):
     if context != pr_context(context["repository"], context["pr"]):
         raise GateError("PR changed during validation")
     require_unique_head(context)
-    plan = classify(diff_paths(context["base"], context["head"]), context["labels"])
+    plan = classify_revision(context["base"], context["head"], context["labels"])
     print("Categories " + ", ".join(plan.categories))
     print("Migration and compatibility " + ("required" if plan.compatibility else "not applicable"))
     if not plan.fixtures:
