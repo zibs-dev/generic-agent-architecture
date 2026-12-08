@@ -69,7 +69,8 @@ def classify(paths, labels=()):
             if path.startswith("templates/"):
                 categories.add("framework")
                 compatibility = True
-        elif path == "CHANGELOG.md" or re.fullmatch(r"docs/(?:public/.+\.md|evidence/.+\.json)", path):
+        elif (path in {"CHANGELOG.md", "docs/CI_QUALITY_GATES.md"}
+              or re.fullmatch(r"docs/(?:public/.+\.md|evidence/.+\.json)", path)):
             categories.add("documentation")
         elif path == "MIGRATION.md" or path == "scripts/framework.py" or path.startswith((
                 "payload/.framework/migrations/", "payload/.framework/reconciliations/",
