@@ -46,13 +46,30 @@ If the current fixtures cannot demonstrate your intended improvement, the gate s
 1. Have a maintainer review and land the initial trusted workflow on `main` before making its status required. Use a private-repository plan that supports protected branches and environment deployment restrictions. Leave the repository's default workflow permissions read-only. Keep write tokens and secrets unavailable to fork pull-request workflows. [GitHub Actions settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)
 2. Create and install a dedicated GitHub App on this repository only. Disable webhooks and grant repository **Commit statuses: Read and write**. The App runs through GitHub Actions and needs no server. Generate its private key. [GitHub App authentication in Actions](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/making-authenticated-api-requests-with-a-github-app-in-a-github-actions-workflow)
 3. Under **Settings → Environments**, create `gaa-quality-gate`. Set **Deployment branches and tags → Selected branches and tags** and allow only the branch `main`. Add environment secret `GAA_STATUS_APP_PRIVATE_KEY` and environment variable `GAA_STATUS_APP_ID` with the App's numeric ID. Keep the private key out of repository and organization secrets. [GitHub environment configuration](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
-4. Create a dedicated local evidence key with `ssh-keygen -t ed25519 -f ~/.ssh/gaa-evidence`. Keep the private key on the trusted evaluator's machine. Set repository Actions variable `GAA_EVIDENCE_LOGIN` to that evaluator's GitHub login. Add these variables to the environment:
+4. Create a dedicated local evidence key with `ssh-keygen -t ed25519 -f ~/.ssh/gaa-evidence`. Keep the private key on the machine that runs local qualification.
+
+   In the GAA repository, go to **Settings → Secrets and variables → Actions → Variables → New repository variable**. Enter `GAA_EVIDENCE_LOGIN` as the **Name**. For **Value**, enter the GitHub username of the person who will submit qualification evidence. If that’s you, enter your own username without the `@`. Run `gh api user --jq .login` to check which account your terminal is using. Click **Add variable**.
+
+   Go back to **Settings → Environments → gaa-quality-gate** and add these environment variables:
 
    | Variable | Value |
    |---|---|
    | `GAA_EVIDENCE_PUBLIC_KEY` | Public key as `ssh-ed25519 BASE64`, omitting the trailing comment |
    | `GAA_BASELINE_TAG` | Approved stable release tag, such as `v1.2.20` |
-   | `GAA_BASELINE_COMMIT` | Full commit ID from the trusted release record |
+   | `GAA_BASELINE_COMMIT` | Full commit ID behind the tag you entered in `GAA_BASELINE_TAG` |
    | `GAA_CODEX_VERSION` | Approved local Codex CLI version, such as `0.174.0` |
+
+   To find the commit ID, run these commands from your GAA checkout. Use the same stable release tag you entered for `GAA_BASELINE_TAG`. Make sure `origin` points to the official GAA repository before fetching.
+
+   ```sh
+   git remote get-url origin
+   git fetch --tags origin && git rev-parse --verify 'refs/tags/v1.2.20^{commit}'
+   ```
+
+   Copy the entire commit ID printed by the last command into `GAA_BASELINE_COMMIT`. For `v1.2.20`, it is `aa996d07daa071ac553112036ae2cddba0bc8b97`.
+
+   **After every merge to `main`**, check that `GAA_BASELINE_TAG` and `GAA_BASELINE_COMMIT` still point to the approved stable release. If you adopt a new stable release as the baseline, update both together. A merge to `main` alone does not change the baseline.
+
+   **Before merging a PR**, verify these settings again. If the PR requires local qualification, run `codex --version` and check that it matches `GAA_CODEX_VERSION`. If you approve a newer CLI version, update the GitHub variable and rerun qualification and the gate with the new version.
 
 5. Run **Trusted PR quality gate** once on an open test PR so GitHub registers the status and its App source. Under **Settings → Branches**, protect `main`, require a pull request and maintainer approval, require the branch to be up to date, and require `gaa/quality-gate` with the dedicated App explicitly selected as the expected source. Apply the rule to administrators and disable direct pushes and force pushes through the branch rule. Keep merge queue disabled for this workflow. [Required checks and expected sources](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
