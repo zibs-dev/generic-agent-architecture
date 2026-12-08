@@ -9,7 +9,7 @@ Every PR requires deterministic framework validation. Classification applies the
 | Behavioral | Run the affected agent evaluations and compare against an immutable baseline. Require passing mandatory checks and evidence for the declared improvement. |
 | Efficiency | Compare measured metrics against the baseline. Require the declared improvement and preserve mandatory quality checks. |
 | Framework | Exercise migration and compatibility coverage when installation, upgrade, reconciliation, or managed integration paths change. |
-| Documentation | Validate the change with the deterministic framework checks. Purely non-behavioral documentation, including the contributor guide at `docs/CI_QUALITY_GATES.md`, requires no Codex evaluation. |
+| Documentation | Validate the change with the deterministic framework checks. Purely non-behavioral documentation requires no Codex evaluation. |
 
 Trusted CI verifies signed evidence submitted by the local ChatGPT-backed evaluator. It binds evidence to the exact PR head and base, pinned baseline, policy, runtime and model configuration. Missing, stale, incompatible or insufficient evidence blocks the applicable gate. Review the [configuration and qualification workflow](docs/CI_QUALITY_GATES.md).
 
