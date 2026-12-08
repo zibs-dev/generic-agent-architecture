@@ -1,6 +1,12 @@
 # Project progress
 
-Slice 006 is implemented and verified locally. GitHub activation and hosted verification require the [one-time repository setup](CI_QUALITY_GATES.md#one-time-github-configuration). Slice 007 is next in the [development plan](DEVELOPMENT_PLAN.md).
+Slice 007 is implemented and verified locally. Slice 008 is next in the [development plan](DEVELOPMENT_PLAN.md). Hosted release verification requires the [one-time repository setup](RELEASING.md#one-time-github-configuration) and the Slice 008 pilot evidence producer.
+
+## Slice 007 closeout
+
+- The [release workflow](RELEASING.md) resolves the latest approved stable tag, classifies accumulated changes, validates the next version and changelog, and requires exact-candidate qualification plus independently signed consumer pilot evidence. GitHub Actions runs the deterministic gates. Applicable comparisons use the existing local ChatGPT-backed evaluator. The publisher creates annotated tags through a create-only ref request.
+- All 61 framework tests passed, including nine release tests. A disposable Git repository received an annotated candidate tag, rejected a duplicate, and retained the previous stable tag. Local workflow checks verified YAML and shell syntax and confirmed that the deterministic wrapper rejects a premature zero exit. Independent review confirmed the completion marker, separate pilot signing key and vendor provenance requirements.
+- No hosted workflow was dispatched, no new Codex evaluation was needed for the simulated publication, and no real release or repository configuration was changed. Real publication remains blocked until Slice 008 supplies the mandatory pilot evidence.
 
 ## Slice 006 closeout
 

@@ -6,18 +6,7 @@ See the [GAA project documentation](docs/STRUCTURE.md) for requirements, archite
 
 ## 1. Publish or release this framework
 
-Requires Git and Python 3.11+. Use your existing private GitHub repository `generic-agent-architecture`. Copy this release into its checkout (including hidden files). After the release quality gate, run from its root:
-
-```sh
-python3 -m unittest discover -s tests -v
-git add .
-git commit -m "Release Generic Agent Architecture v1.2.20"
-git tag -a v1.2.20 -m "GAA v1.2.20"
-git push origin main
-git push origin v1.2.20
-```
-
-Use your actual SSH/HTTPS URL below. Never embed credentials. Keep a trusted local clone of the framework; private Git access uses your normal credentials. Use immutable tags (protect tags in GitHub if available).
+Requires Git and Python 3.11+. Prepare the candidate through the [release quality gate](RELEASE_QUALITY.md) and follow the [stable release workflow](docs/RELEASING.md). Keep a trusted local clone, and use your normal credentials for private Git access.
 
 ## 2. New application (initialize → define → build)
 
@@ -62,7 +51,7 @@ Or specify a stable tag (`--version v1.2.15`). `latest` refuses implicit major-v
 
 ## 5. Improve and release the framework
 
-Edit `payload/` (shared source), `templates/` (new-project defaults), `scripts/` (installer) or optional pinned vendor bundle. Run tests and agent evaluations ([RELEASE_QUALITY.md](RELEASE_QUALITY.md)); update `VERSION` and `CHANGELOG.md`; commit, tag `vX.Y.Z` and push yourself. Patch = compatible fixes; minor = compatible capabilities; major = breaking process/schema changes. Never reuse a release tag. Document any project migration. Existing projects update deliberately; templates are seeded only at init, never overwritten by dependency bumps. If a future installer schema breaks compatibility, release instructions must explain how to use the new trusted checkout to migrate.
+Edit `payload/` (shared source), `templates/` (new-project defaults), `scripts/` (installer) or optional pinned vendor bundle. Update `VERSION` and `CHANGELOG.md`, merge the candidate through the PR gate, and follow the [stable release workflow](docs/RELEASING.md). Patch = compatible fixes; minor = compatible capabilities; major = breaking process/schema changes. Never reuse a release tag. Document any project migration. Existing projects update deliberately; templates are seeded only at init, never overwritten by dependency bumps. If a future installer schema breaks compatibility, release instructions must explain how to use the new trusted checkout to migrate.
 
 ## Ownership
 

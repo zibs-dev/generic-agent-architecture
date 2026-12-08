@@ -10,7 +10,7 @@ Execute in the order below. Use the shared lifecycle and select one bounded slic
 | 004 — Agent evaluation suite | Verify eight versioned synthetic cases with private deterministic graders, seeded negative controls, observed role selection, and executable acceptance gates for a vertical slice. |
 | 005 — Baseline/candidate regression comparison | Compare an exact stable release and candidate commit in repeated matched runs, validate baseline reuse, and report a verdict against critical gates and a predeclared improvement threshold. |
 | 006 — Automated CI quality gates | Classify PRs, run applicable deterministic checks, verify signed local Codex comparisons when required, and publish a trusted branch-protection status. |
-| 007 — Automated release qualification | Produce an auditable qualification decision that blocks stable release when required evidence is missing or fails. |
+| 007 — Automated release qualification | Bind accumulated-change qualification to an exact main commit, require signed consumer pilot evidence, and publish an immutable stable tag only from the protected release policy workflow. |
 | 008 — Consumer compatibility and pilot validation | Validate supported consumer paths and the required pilot scenarios, and feed the results into qualification. |
 | 009 -	Optional self-hosted evaluation runner | - |
 | 010 — Token usage investigation and optimisation | Investigate context overhead and unnecessary token use. Benchmark individual agents and orchestration. Improve context selection, documentation loading and delegation efficiency. Demonstrate measurable improvements while preserving quality. |

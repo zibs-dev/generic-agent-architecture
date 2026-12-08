@@ -1,0 +1,169 @@
+name: Publish qualified stable release
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full commit ID at the current protected main tip
+        required: true
+      bump:
+        description: Declared semantic version change
+        type: choice
+        options: [patch, minor, major]
+        required: true
+      evidence:
+        description: Signed local release qualification
+        required: true
+      pilot:
+        description: Signed consumer pilot evidence
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: gaa-stable-publication
+  cancel-in-progress: false
+
+env:
+  GAA_CANDIDATE: ${{ inputs.candidate }}
+  GAA_BUMP: ${{ inputs.bump }}
+  GAA_POLICY: ${{ vars.GAA_RELEASE_POLICY_COMMIT }}
+  GAA_ANCHOR_TAG: ${{ vars.GAA_RELEASE_ANCHOR_TAG }}
+  GAA_ANCHOR_COMMIT: ${{ vars.GAA_RELEASE_ANCHOR_COMMIT }}
+  GAA_CODEX_VERSION: ${{ vars.GAA_RELEASE_CODEX_VERSION }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      baseline: ${{ steps.evidence.outputs.baseline }}
+    steps:
+      - name: Require pinned protected release policy
+        env:
+          REF_PROTECTED: ${{ github.ref_protected }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/release-policy
+          test "$REF_PROTECTED" = true
+          test "$GITHUB_SHA" = "$GAA_POLICY"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: evidence
+        name: Check signed release and pilot evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAA_RELEASE_EVIDENCE: ${{ inputs.evidence }}
+          GAA_PILOT_EVIDENCE: ${{ inputs.pilot }}
+          GAA_EVIDENCE_PUBLIC_KEY: ${{ vars.GAA_RELEASE_EVIDENCE_PUBLIC_KEY }}
+          GAA_PILOT_PUBLIC_KEY: ${{ vars.GAA_PILOT_PUBLIC_KEY }}
+        run: |
+          gh auth setup-git --hostname github.com
+          git fetch --tags origin main
+          python3 scripts/release_gate.py verify \
+            --repo "$GITHUB_REPOSITORY" --candidate "$GAA_CANDIDATE" --policy-commit "$GAA_POLICY" \
+            --anchor-tag "$GAA_ANCHOR_TAG" --anchor-commit "$GAA_ANCHOR_COMMIT" \
+            --codex-version "$GAA_CODEX_VERSION" --bump "$GAA_BUMP" \
+            --plan-output "$RUNNER_TEMP/gaa-release-context.json"
+          echo "baseline=$(jq -er .baseline_commit "$RUNNER_TEMP/gaa-release-context.json")" >> "$GITHUB_OUTPUT"
+
+  deterministic:
+    needs: verify
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: policy
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run protected and candidate deterministic suites
+        env:
+          BASELINE: ${{ needs.verify.outputs.baseline }}
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$GAA_CANDIDATE"
+          test -n "$BASELINE"
+          git -C candidate diff --check "$BASELINE" "$GAA_CANDIDATE"
+          protected=$(mktemp -d)
+          cp -R candidate/. "$protected/"
+          rm -rf "$protected/tests"
+          cp -R policy/tests "$protected/tests"
+          failed=0
+          for workdir in "$protected" candidate; do
+            if (
+              cd "$workdir"
+              python -I - <<'PY'
+          import sys
+          import unittest
+          result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
+          if not result.testsRun or not result.wasSuccessful() or result.skipped:
+              sys.exit(1)
+          print("GAA_RELEASE_TESTS_COMPLETE")
+          PY
+            ) > "$RUNNER_TEMP/gaa-release-tests.log" 2>&1 &&
+              grep -Fxq GAA_RELEASE_TESTS_COMPLETE "$RUNNER_TEMP/gaa-release-tests.log"; then
+              echo "Deterministic suite passed."
+            else
+              echo "Deterministic suite failed or did not complete."
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+  publish:
+    needs: [verify, deterministic]
+    runs-on: ubuntu-latest
+    environment: gaa-release-publication
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recheck protected main and authorize the exact tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAA_RELEASE_EVIDENCE: ${{ inputs.evidence }}
+          GAA_PILOT_EVIDENCE: ${{ inputs.pilot }}
+          GAA_EVIDENCE_PUBLIC_KEY: ${{ vars.GAA_RELEASE_EVIDENCE_PUBLIC_KEY }}
+          GAA_PILOT_PUBLIC_KEY: ${{ vars.GAA_PILOT_PUBLIC_KEY }}
+          TESTS: ${{ needs.deterministic.result }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/release-policy
+          test "$GITHUB_SHA" = "$GAA_POLICY"
+          gh auth setup-git --hostname github.com
+          git fetch --tags origin main
+          python3 scripts/release_gate.py verify \
+            --repo "$GITHUB_REPOSITORY" --candidate "$GAA_CANDIDATE" --policy-commit "$GAA_POLICY" \
+            --anchor-tag "$GAA_ANCHOR_TAG" --anchor-commit "$GAA_ANCHOR_COMMIT" \
+            --codex-version "$GAA_CODEX_VERSION" --bump "$GAA_BUMP" \
+            --deterministic "$TESTS" --authorization "$RUNNER_TEMP/gaa-release.json"
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GAA_RELEASE_APP_ID }}
+          private-key: ${{ secrets.GAA_RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Create immutable annotated tag
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          test -n "$GH_TOKEN"
+          python3 scripts/release_gate.py publish --authorization "$RUNNER_TEMP/gaa-release.json"
