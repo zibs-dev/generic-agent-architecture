@@ -70,7 +70,8 @@ class QualityGateTests(unittest.TestCase):
         return report
 
     def test_documentation_and_unknown_paths_are_classified_conservatively(self):
-        docs = gate.classify(["CHANGELOG.md", "docs/evidence/006.json", "docs/public/guide.md"])
+        docs = gate.classify(["CHANGELOG.md", "docs/CI_QUALITY_GATES.md",
+                              "docs/evidence/006.json", "docs/public/guide.md"])
         self.assertEqual(docs.categories, ("documentation",))
         self.assertFalse(docs.fixtures or docs.compatibility)
         for path in ("AGENTS.md", "docs/TEST_STRATEGY.md", "docs/public/AGENTS.md",
