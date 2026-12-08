@@ -70,11 +70,12 @@ class QualityGateTests(unittest.TestCase):
         return report
 
     def test_documentation_and_unknown_paths_are_classified_conservatively(self):
-        docs = gate.classify(["CHANGELOG.md", "docs/CI_QUALITY_GATES.md",
+        docs = gate.classify(["CHANGELOG.md", "docs/CI_QUALITY_GATES.md", "docs/RELEASING.md", "docs/PROGRESS.md",
                               "docs/evidence/006.json", "docs/public/guide.md"])
         self.assertEqual(docs.categories, ("documentation",))
         self.assertFalse(docs.fixtures or docs.compatibility)
-        for path in ("AGENTS.md", "docs/TEST_STRATEGY.md", "docs/public/AGENTS.md",
+        for path in ("AGENTS.md", "README.md", "RELEASE_QUALITY.md", "docs/DEVELOPMENT_PLAN.md",
+                     "docs/TEST_STRATEGY.md", "docs/public/AGENTS.md",
                      ".github/prompts/example.md"):
             self.assertIn("behavioral", gate.classify([path]).categories)
         unknown = gate.classify(["unnamed-extension/run.bin"])
@@ -92,6 +93,35 @@ class QualityGateTests(unittest.TestCase):
         tooling = gate.classify(["scripts/evaluation/compare.py", ".github/workflows/ci.yml"])
         self.assertEqual(tooling.categories, ("framework",))
         self.assertFalse(tooling.fixtures)
+
+    def test_release_tooling_and_operator_documentation_do_not_require_live_evaluation(self):
+        paths = [".github/workflows/release.yml", "scripts/release_gate.py", "tests/test_release_gate.py",
+                 "docs/RELEASING.md", "docs/PROGRESS.md"]
+        plan = gate.classify(paths)
+        self.assertEqual(plan.categories, ("framework", "documentation"))
+        self.assertFalse(plan.fixtures)
+
+        mixed = gate.classify([*paths, "payload/.codex/agents/security-reviewer.toml"])
+        self.assertEqual(mixed.categories, ("behavioral", "framework", "documentation"))
+        self.assertEqual(mixed.fixtures, ("security-defect",))
+
+    def test_reviewed_release_edits_match_only_the_approved_blob_transitions(self):
+        changes = gate.REVIEWED_RELEASE_EDITS
+        raw = b"".join(f":100644 100644 {before} {after} M\0{path}\0".encode()
+                       for path, (before, after) in changes.items())
+        with patch.object(gate, "diff_paths", return_value=list(changes)):
+            with patch.object(gate.revisions, "git", return_value=raw):
+                plan = gate.classify_revision(CONTEXT["base"], CONTEXT["head"])
+                self.assertEqual(plan.categories, ("framework", "documentation"))
+                self.assertFalse(plan.fixtures)
+                self.assertTrue(gate.classify_revision(CONTEXT["base"], CONTEXT["head"],
+                                                       ["gaa:behavioral"]).fixtures)
+            before, after = changes["RELEASE_QUALITY.md"]
+            for changed in (raw.replace(before.encode(), b"c" * 40),
+                            raw.replace(after.encode(), b"d" * 40),
+                            raw.replace(b":100644 100644", b":100644 100755")):
+                with patch.object(gate.revisions, "git", return_value=changed):
+                    self.assertTrue(gate.classify_revision(CONTEXT["base"], CONTEXT["head"]).fixtures)
 
     def test_efficiency_is_additive_and_requires_measurable_improvement(self):
         plan = gate.classify(["payload/.codex/agents/worker.toml"], ["gaa:efficiency"])
