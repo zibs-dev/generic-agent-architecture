@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.2.20 (unreleased)
+## 1.3.0
 
+- Build the protected end-to-end release process: deterministic framework gates, signed exact-candidate qualification, paired consumer pilots, create-only immutable tags, and retained verification evidence.
 - Add a one-off framework source override so upgrades can use a local checkout while the lock records a portable Git URL. Advise when the lock records a local repository.
 - Give standalone manual Impeccable `shape` requests an explicit brief-only handoff. Record the locally modified vendor references and require release record checks before tagging.
 

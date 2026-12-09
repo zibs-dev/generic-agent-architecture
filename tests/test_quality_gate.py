@@ -95,7 +95,8 @@ class QualityGateTests(unittest.TestCase):
         self.assertFalse(tooling.fixtures)
 
     def test_release_tooling_and_operator_documentation_do_not_require_live_evaluation(self):
-        paths = [".github/workflows/release.yml", "scripts/release_gate.py", "tests/test_release_gate.py",
+        paths = [".github/workflows/release.yml", "scripts/release_gate.py", "scripts/consumer_pilot.py",
+                 "tests/test_release_gate.py",
                  "docs/RELEASING.md", "docs/PROGRESS.md"]
         plan = gate.classify(paths)
         self.assertEqual(plan.categories, ("framework", "documentation"))

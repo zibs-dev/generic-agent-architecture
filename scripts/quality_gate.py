@@ -103,7 +103,8 @@ def classify(paths, labels=(), *, reviewed_release_edits=()):
             if path.startswith("templates/"):
                 compatibility = True
                 categories.add("framework")
-        elif (path in {"VERSION", ".gitignore", "scripts/quality_gate.py", "scripts/release_gate.py"}
+        elif (path in {"VERSION", ".gitignore", "scripts/quality_gate.py", "scripts/release_gate.py",
+                       "scripts/consumer_pilot.py"}
               or path.startswith(("scripts/evaluation/", ".github/", "tests/"))):
             categories.add("framework")
             compatibility |= path in {"VERSION", "tests/test_framework.py"}

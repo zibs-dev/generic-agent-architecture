@@ -1,7 +1,9 @@
 """Release qualification and create-only publication regression tests."""
 
+import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +15,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import release_gate as release
+import consumer_pilot as consumers
 sys.path.pop(0)
 gate = release.gate
 
@@ -29,9 +32,27 @@ class ReleaseGateTests(unittest.TestCase):
                 "created": NOW - 1, **data}
 
     def pilot(self):
-        return self.evidence("consumer-pilot", consumer="sprint-poker", consumer_commit="c" * 40,
-                             checks=dict.fromkeys(release.PILOT_CHECKS, True),
-                             evidence_url="https://github.com/example/pilot/actions/runs/42")
+        revisions = {"sprint-poker": "c" * 40, "mmms": "d" * 40, "mmms-legacy": consumers.LEGACY_MMMS}
+        checks = dict.fromkeys(consumers.CHECKS, True)
+        behavior = {}
+        for name, fixture in consumers.FIXTURES.items():
+            behavior[name] = {}
+            for side, commit in (("baseline", BASE), ("candidate", HEAD)):
+                behavior[name][side] = {
+                    "fixture_version": fixture.VERSION, "codex_version": CONTEXT["codex_version"],
+                    "consumer_commit": revisions[name], "framework_commit": commit,
+                    "status": "passed", "agents": sorted(fixture.ROLES),
+                    "acceptance": dict.fromkeys({"requested_roles_invoked", *fixture.grade("", {})}, True),
+                    "metrics": {"duration_seconds": 1.0, "tokens": {}, "tool_calls": 2,
+                                "agent_invocations": len(fixture.ROLES)},
+                    "models": {"controller": {"model": "sol", "effort": "medium"},
+                               "roles": {role: {"model": "sol", "effort": "medium"} for role in fixture.ROLES}},
+                }
+        return self.evidence("consumer-pilot", consumer="sprint-poker", consumer_commit=revisions["sprint-poker"],
+                             pilot_version=consumers.SCHEMA, bootstrap_fixture=consumers.BOOTSTRAP,
+                             fixtures=revisions, checks=checks, behavior=behavior,
+                             consumer_tests={name: {"command": consumers.UNIT_COMMANDS[name], "passed_tests": 1}
+                                             for name in revisions if name != "mmms-legacy"})
 
     def test_mixed_release_categories_and_failed_evaluation_block(self):
         plan = gate.classify(["payload/.codex/agents/security-reviewer.toml", "scripts/framework.py",
@@ -125,8 +146,12 @@ class ReleaseGateTests(unittest.TestCase):
             git("init", "--initial-branch=main")
             git("config", "user.email", "test@example.invalid")
             git("config", "user.name", "Release Test")
+            for name in ("payload", "templates"):
+                shutil.copytree(ROOT / name, Path(directory, name))
+            Path(directory, "scripts").mkdir()
+            shutil.copyfile(ROOT / "scripts/framework.py", Path(directory, "scripts/framework.py"))
             Path(directory, "VERSION").write_text("1.2.19\n")
-            git("add", "VERSION")
+            git("add", ".")
             git("commit", "-m", "stable")
             original = git("rev-parse", "HEAD")
             git("tag", "v1.2.19")
@@ -146,8 +171,25 @@ class ReleaseGateTests(unittest.TestCase):
             context = {**CONTEXT, "head": head}
             qualification = {**self.evidence("release-qualification", comparison=None), "binding": context}
             pilot = {**self.pilot(), "binding": context}
+            for pair in pilot["behavior"].values():
+                pair["candidate"]["framework_commit"] = head
             plan = gate.classify(["CHANGELOG.md"])
-            qualified = release.authorize(context, plan, "- Explain setup", qualification, pilot, "success", NOW)
+            keys = {}
+            for name in ("evaluation", "pilot"):
+                key = Path(directory, f"{name}-key")
+                subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+                               check=True, capture_output=True)
+                keys[name] = (key, " ".join(key.with_suffix(".pub").read_text().split()[:2]))
+            environment = {
+                "GAA_RELEASE_EVIDENCE": gate.encode_submission(qualification, keys["evaluation"][0]),
+                "GAA_PILOT_EVIDENCE": gate.encode_submission(pilot, keys["pilot"][0]),
+                "GAA_EVIDENCE_PUBLIC_KEY": keys["evaluation"][1], "GAA_PILOT_PUBLIC_KEY": keys["pilot"][1],
+            }
+            authorization = Path(directory, "authorization.json")
+            with (patch.object(release, "release_context", return_value=(context, plan, "- Explain setup")),
+                  patch.object(release.time, "time", return_value=NOW), patch.dict(os.environ, environment)):
+                release.check(SimpleNamespace(authorization=authorization, deterministic="success"))
+            qualified = release.QualifiedRelease(**json.loads(authorization.read_text()))
 
             def create_tag(item):
                 return git("mktag", input=f"object {item.commit}\ntype commit\ntag {item.tag}\n"
@@ -158,13 +200,62 @@ class ReleaseGateTests(unittest.TestCase):
 
             with self.assertRaisesRegex(gate.GateError, "verified release"):
                 release.publish_tag(None, create_tag, create_ref)
-            release.publish_tag(qualified, create_tag, create_ref)
+            with tempfile.TemporaryDirectory() as consumer:
+                root = Path(consumer)
+                subprocess.run([sys.executable, str(ROOT / "scripts/framework.py"), "init",
+                                "--project", consumer, "--repo", directory, "--version", "latest"],
+                               check=True, capture_output=True)
+                launcher = [sys.executable, ".framework/framework.py", "update"]
+                subprocess.run(launcher, cwd=root, check=True, capture_output=True)
+                self.assertEqual(consumers.lock(root)["commit"], floor)
+                unpublished = subprocess.run([*launcher, "--version", "v1.2.21"], cwd=root, capture_output=True)
+                self.assertNotEqual(unpublished.returncode, 0)
+                self.assertEqual(consumers.lock(root)["commit"], floor)
+                release.publish_tag(qualified, create_tag, create_ref)
+                subprocess.run(launcher, cwd=root, check=True, capture_output=True)
+                self.assertEqual(consumers.lock(root)["commit"], head)
             self.assertEqual(git("rev-parse", "v1.2.21^{commit}"), head)
             self.assertIn("protected GitHub Actions deterministic", git("cat-file", "-p", "v1.2.21"))
             with self.assertRaises(subprocess.CalledProcessError):
                 release.publish_tag(qualified, create_tag, create_ref)
             self.assertEqual(git("rev-parse", "v1.2.20^{commit}"), floor)
-            self.assertEqual(git("rev-parse", "v1.2.21^{commit}"), head)
+
+    def test_pilot_rejects_failed_missing_and_mismatched_consumer_evidence(self):
+        for bad in ("fixture", "failure", "candidate", "agent"):
+            pilot = self.pilot()
+            case = pilot["behavior"]["mmms"]["candidate"]
+            if bad == "fixture":
+                del pilot["fixtures"]["mmms"]
+            elif bad == "failure":
+                case["status"] = "failed"
+            elif bad == "candidate":
+                case["framework_commit"] = BASE
+            else:
+                case["agents"] = ["plan-checker"]
+            with self.subTest(bad=bad), self.assertRaises(gate.GateError):
+                release.validate_pilot(pilot, CONTEXT, NOW)
+
+    def test_pilot_projection_preserves_instructions_and_owns_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app = root / "consumer"
+            role = app / ".codex/agents/worker.toml"
+            role.parent.mkdir(parents=True)
+            role.write_text('name = "worker"\nmodel = "sol"\nmodel_reasoning_effort = "medium"\n'
+                            'developer_instructions = "Implement synthetic rule"\nsandbox_mode = "workspace-write"\n')
+            (app / ".codex/config.toml").write_text('model = "sol"\nmodel_reasoning_effort = "medium"\n')
+            (app / "AGENTS.md").write_text("Project instructions")
+            (app / "private.txt").write_text("not part of the pilot fixture")
+            workspace = root / "readonly"
+            consumers.governance_copy(app, workspace)
+            projected = (workspace / ".codex/agents/worker.toml").read_text()
+            self.assertIn("Implement synthetic rule", projected)
+            self.assertNotIn("sandbox_mode", projected)
+            self.assertFalse((workspace / "private.txt").exists())
+            with role.open("a") as file:
+                file.write("mcp_servers = {}\n")
+            with self.assertRaisesRegex(gate.GateError, "unsafe consumer role"):
+                consumers.governance_copy(app, root / "unsafe")
 
     def test_real_publisher_rejects_non_workflow_invocation(self):
         with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}):

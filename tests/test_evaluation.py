@@ -95,6 +95,21 @@ class EvaluationTests(unittest.TestCase):
                 return runner.agent_evidence(threads, "root", {"explorer": config}, (home,), home)
 
             self.assertEqual(evidence(), {"explorer": "reporting"})
+            context["turn_id"] = "work"
+            events[-1]["payload"]["turn_id"] = "work"
+            events[1:1] = [
+                {"type": "turn_context", "payload": {**context, "turn_id": "startup", "model": "parent-model"}},
+                {"type": "event_msg", "payload": {"type": "turn_aborted", "turn_id": "startup"}},
+            ]
+            self.assertEqual(evidence(), {"explorer": "reporting"})
+            events[1]["payload"]["approval_policy"] = "on-request"
+            with self.assertRaisesRegex(runner.Failure, "runtime_model_mismatch"):
+                evidence()
+            events[1]["payload"]["approval_policy"] = "never"
+            events[2]["payload"]["turn_id"] = "unrelated"
+            with self.assertRaisesRegex(runner.Failure, "runtime_model_mismatch"):
+                evidence()
+            del events[1:3]
             spawn["agent_role"] = None
             with self.assertRaisesRegex(runner.Failure, "unverified_agent_role"):
                 evidence()

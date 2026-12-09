@@ -1,6 +1,14 @@
 # Project progress
 
-Slice 007 is implemented and verified locally. Slice 008 is next in the [development plan](DEVELOPMENT_PLAN.md). Hosted release verification requires the [one-time repository setup](RELEASING.md#one-time-github-configuration) and the Slice 008 pilot evidence producer.
+Slice 008 is implemented and verified locally. Hosted release verification requires the [one-time repository setup](RELEASING.md#one-time-github-configuration) and passing evidence for the exact protected-main candidate.
+
+## Slice 008 closeout
+
+- The [consumer pilot command](RELEASING.md#normal-release-process) verifies bootstrap, the ordinary updater, project-owned file preservation, repeat upgrades, rollback and conflict rejection. It exercised Sprint Poker `323ba49`, integrated MMMS `472e758` and historical MMMS adoption input `7fb9b4c`; the original checkouts were untouched. Sprint Poker's existing managed workflow drift caused the expected rejection and was reconciled in the disposable copy before testing the upgrade.
+- The isolated consumer unit gates passed 138 Sprint Poker tests and 711 MMMS tests. The disposable publication regression verified both independent signatures, blocked an unqualified tag, installed the qualified version through the ordinary updater and rejected a duplicate tag while retaining the previous stable release.
+- All 65 framework tests passed. Release command examples passed shell syntax checks and the working diff passed its whitespace check.
+- All four matched Codex runs passed on CLI 0.174.0 using local ChatGPT authentication. On stable `v1.2.20` and disposable candidate `97531fa`, Sprint Poker invoked only `worker` and `test-auditor` and passed the independent engineering gates. MMMS invoked only `mmms-plan-checker` on Sol under a Terra controller and passed the plan evidence and task order checks. The first MMMS fixture failed on both sides. The revised fixture makes the evidence ledger and dependency graph explicit and keeps the original acceptance criteria. The [live report](evidence/008-consumer-pilot.json) records the passing pair for each consumer and the measured token, cache, duration, tool and agent metrics.
+- Hosted Actions, application integration tests and production environments were outside this verification. The first release requires a new version and changelog, activation of the reviewed release policy, and passing qualification and pilot evidence for the actual protected-main commit.
 
 ## Slice 007 closeout
 

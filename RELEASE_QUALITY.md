@@ -36,4 +36,4 @@ Revisit comparative efficiency claims when an automated runner can launch fresh 
 
 ## Automated stable release qualification
 
-The [stable release workflow](docs/RELEASING.md) requires exact-candidate evidence for mandatory gates, supported consumer compatibility and the intended improvement over the latest approved stable release. It verifies the version and changelog, uses the combined requirements for accumulated changes, and requires signed consumer pilot evidence before creating an immutable tag. Missing or failing evidence blocks publication. The pilot producer is planned in Slice 008.
+The [stable release workflow](docs/RELEASING.md) requires exact-candidate evidence for mandatory gates, supported consumer compatibility and the intended improvement over the latest approved stable release. It verifies the version and changelog, uses the combined requirements for accumulated changes, and requires signed consumer pilot evidence before creating an immutable tag. Missing or failing evidence blocks publication. The consumer pilot requires bootstrap, Sprint Poker upgrades and MMMS migration and upgrades, consumer unit tests, and matched live Codex evaluations.
