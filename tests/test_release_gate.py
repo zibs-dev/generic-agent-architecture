@@ -106,6 +106,12 @@ class ReleaseGateTests(unittest.TestCase):
         pilot["checks"]["optional_vendor_provenance"] = True
         release.validate_pilot(pilot, context, NOW)
 
+    def test_pilot_validation_imports_consumer_module_without_scripts_path(self):
+        pilot = self.pilot()
+        with patch.dict(sys.modules):
+            sys.modules.pop("consumer_pilot", None)
+            release.validate_pilot(pilot, CONTEXT, NOW)
+
     def test_release_signer_cannot_stand_in_for_the_pilot(self):
         context = CONTEXT, gate.classify(["CHANGELOG.md"]), "- Docs"
         for value in ("", "same-key"):

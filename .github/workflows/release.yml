@@ -122,6 +122,7 @@ jobs:
               echo "Deterministic suite passed."
             else
               echo "Deterministic suite failed or did not complete."
+              cat "$RUNNER_TEMP/gaa-release-tests.log"
               failed=1
             fi
           done

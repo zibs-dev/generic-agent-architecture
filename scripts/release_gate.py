@@ -170,7 +170,15 @@ def validate_pilot(value, context, now):
         raise gate.GateError("mandatory consumer pilot checks are missing or failed")
     if context.get("vendor_changes") and checks.get("optional_vendor_provenance") is not True:
         raise gate.GateError("independent optional vendor provenance verification is missing")
-    from consumer_pilot import validate_details
+    scripts_path = str(Path(__file__).resolve().parent)
+    added_scripts_path = scripts_path not in sys.path
+    if added_scripts_path:
+        sys.path.insert(0, scripts_path)
+    try:
+        from consumer_pilot import validate_details
+    finally:
+        if added_scripts_path:
+            sys.path.remove(scripts_path)
     validate_details(value, context)
 
 
