@@ -24,6 +24,21 @@ HEAD = "a" * 40
 BASE = "b" * 40
 CONTEXT = {"head": HEAD, "repository": "example/gaa", "tag": "v1.2.21", "baseline_tag": "v1.2.20",
            "baseline_commit": BASE, "codex_version": "0.174.0"}
+PILOT_FIXTURES = {
+    "sprint-poker": (
+        "sprint-poker-queue-v1",
+        ("test-auditor", "worker"),
+        ("audit_traceability", "auditor_scope", "candidate_handoff", "candidate_scope", "controller_scope",
+         "controller_traceability", "gate_empty", "gate_exclude_cancelled", "gate_exclude_settled",
+         "gate_newest_first", "gates_executed"),
+    ),
+    "mmms": (
+        "mmms-stock-plan-v2",
+        ("mmms-plan-checker",),
+        ("controller_missing_evidence", "controller_ready", "controller_scope", "controller_task_order",
+         "specialist_missing_evidence", "specialist_ready", "specialist_scope", "specialist_task_order"),
+    ),
+}
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -32,27 +47,35 @@ class ReleaseGateTests(unittest.TestCase):
                 "created": NOW - 1, **data}
 
     def pilot(self):
-        revisions = {"sprint-poker": "c" * 40, "mmms": "d" * 40, "mmms-legacy": consumers.LEGACY_MMMS}
-        checks = dict.fromkeys(consumers.CHECKS, True)
+        revisions = {"sprint-poker": "c" * 40, "mmms": "d" * 40,
+                     "mmms-legacy": "7fb9b4c0d1563d88ae82908ad98c8a6bb2abc9c1"}
         behavior = {}
-        for name, fixture in consumers.FIXTURES.items():
+        for name, (fixture_version, roles, grades) in PILOT_FIXTURES.items():
             behavior[name] = {}
             for side, commit in (("baseline", BASE), ("candidate", HEAD)):
                 behavior[name][side] = {
-                    "fixture_version": fixture.VERSION, "codex_version": CONTEXT["codex_version"],
-                    "consumer_commit": revisions[name], "framework_commit": commit,
-                    "status": "passed", "agents": sorted(fixture.ROLES),
-                    "acceptance": dict.fromkeys({"requested_roles_invoked", *fixture.grade("", {})}, True),
+                    "fixture_version": fixture_version,
+                    "codex_version": CONTEXT["codex_version"],
+                    "consumer_commit": revisions[name],
+                    "framework_commit": commit,
+                    "status": "passed",
+                    "agents": list(roles),
+                    "acceptance": dict.fromkeys({"requested_roles_invoked", *grades}, True),
                     "metrics": {"duration_seconds": 1.0, "tokens": {}, "tool_calls": 2,
-                                "agent_invocations": len(fixture.ROLES)},
+                                "agent_invocations": len(roles)},
                     "models": {"controller": {"model": "sol", "effort": "medium"},
-                               "roles": {role: {"model": "sol", "effort": "medium"} for role in fixture.ROLES}},
+                               "roles": {role: {"model": "sol", "effort": "medium"} for role in roles}},
                 }
-        return self.evidence("consumer-pilot", consumer="sprint-poker", consumer_commit=revisions["sprint-poker"],
-                             pilot_version=consumers.SCHEMA, bootstrap_fixture=consumers.BOOTSTRAP,
-                             fixtures=revisions, checks=checks, behavior=behavior,
-                             consumer_tests={name: {"command": consumers.UNIT_COMMANDS[name], "passed_tests": 1}
-                                             for name in revisions if name != "mmms-legacy"})
+        return self.evidence(
+            "consumer-pilot", consumer="sprint-poker", consumer_commit=revisions["sprint-poker"],
+            pilot_version="consumer-pilot-v1", bootstrap_fixture="bootstrap-v1", fixtures=revisions,
+            checks=dict.fromkeys({"bootstrap", "sprint_poker_upgrade", "mmms_upgrade", "mmms_migration",
+                                  "consumer_quality_gates", "representative_codex_pilot", "install_or_upgrade"},
+                                 True),
+            behavior=behavior,
+            consumer_tests={"sprint-poker": {"command": "vitest run --config vitest.config.ts", "passed_tests": 1},
+                            "mmms": {"command": "vitest run", "passed_tests": 1}},
+            evidence_url="https://github.com/example/pilot/actions/runs/42")
 
     def test_mixed_release_categories_and_failed_evaluation_block(self):
         plan = gate.classify(["payload/.codex/agents/security-reviewer.toml", "scripts/framework.py",
