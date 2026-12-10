@@ -51,7 +51,7 @@ def record(snapshot, security_pass):
 class QualityGateTests(unittest.TestCase):
     def setUp(self):
         self.plan = gate.classify(["payload/.codex/agents/security-reviewer.toml"])
-        self.policy = gate.policy_for(self.plan, "quality", False)
+        self.policy = gate.policy_for(self.plan, [], False)
         self.baseline = snapshot(ARGS.baseline_commit, b"baseline")
         self.candidate = snapshot(CONTEXT["head"], b"candidate")
 
@@ -129,11 +129,72 @@ class QualityGateTests(unittest.TestCase):
         self.assertEqual(plan.categories, ("behavioral", "efficiency"))
         self.assertEqual(plan.fixtures, tuple(gate.run.CASES))
         with self.assertRaises(gate.GateError):
-            gate.policy_for(plan, "quality", False)
-        policy = gate.policy_for(plan, "uncached_input_tokens", False)
+            gate.policy_for(plan, ["quality"], False)
+        with self.assertRaises(gate.GateError):
+            gate.policy_for(plan, ["uncached_input_tokens"], False)
+        pinned = gate.classify(["payload/.codex/agents/worker.toml"], ["gaa:efficiency:uncached_input_tokens"])
+        policy = gate.policy_for(pinned, [], False)
         self.assertEqual((policy.repetitions, policy.efficiency_threshold), (2, 15))
         with self.assertRaises(gate.GateError):
-            gate.policy_for(gate.classify(["AGENTS.md"]), "quality", True)
+            gate.policy_for(gate.classify(["AGENTS.md"]), [], True)
+
+    def test_trusted_mixed_targets_cannot_be_downgraded(self):
+        plan = gate.classify(["scripts/framework.py", "CHANGELOG.md"],
+                             ["gaa:quality-improvement:security", "gaa:efficiency:input_tokens"])
+        self.assertEqual(plan.categories, gate.CATEGORIES)
+        self.assertTrue(plan.compatibility)
+        self.assertEqual(gate.policy_for(plan, [], False).improvement_metrics, ("input_tokens", "security"))
+        with self.assertRaises(gate.GateError):
+            gate.policy_for(plan, ["tool_calls"], False)
+        with patch.object(gate.revisions, "pair", return_value=(self.baseline, self.candidate)):
+            with self.assertRaisesRegex(gate.GateError, "policy or baseline reuse"):
+                gate.validate_report(self.report(), CONTEXT, plan, ARGS)
+
+    def test_identical_runtime_uses_one_verified_observation_per_slot(self):
+        self.candidate = snapshot(CONTEXT["head"], b"baseline")
+        report = self.report()
+        for row in report["pairs"]:
+            row.update(baseline=None, planned_order=["candidate"], live_order=["candidate"])
+        with patch.object(gate.revisions, "pair", return_value=(self.baseline, self.candidate)):
+            decision = gate.validate_report(report, CONTEXT, self.plan, ARGS)
+            self.assertTrue(decision["shared_runtime_observations"])
+            self.assertEqual(decision["efficiency"]["duration_seconds"]["pairs"], 0)
+            for updates in ({"baseline": record(self.baseline, True)},
+                            {"candidate": None, "live_order": []},
+                            {"candidate": record(self.candidate, False)}):
+                broken = copy.deepcopy(report)
+                broken["pairs"][0].update(updates)
+                with self.assertRaises(gate.GateError):
+                    gate.validate_report(broken, CONTEXT, self.plan, ARGS)
+        with patch.object(gate.revisions, "pair",
+                          return_value=(self.baseline, snapshot(CONTEXT["head"], b"distinct"))):
+            with self.assertRaises(gate.GateError):
+                gate.validate_report(report, CONTEXT, self.plan, ARGS)
+
+    def test_slice_008_non_regression_requires_all_sixteen_slots(self):
+        plan = gate.classify(["RELEASE_QUALITY.md", "scripts/framework.py", "docs/PROGRESS.md"])
+        self.assertEqual(plan.categories, ("behavioral", "framework", "documentation"))
+        self.assertTrue(plan.compatibility)
+        policy = gate.policy_for(plan, [], False)
+        rows = []
+        for fixture in policy.fixtures:
+            for repeat in range(1, policy.repetitions + 1):
+                acceptance = dict.fromkeys(gate.compare.acceptance_keys(fixture), True)
+                rows.append({"fixture": fixture, "repeat": repeat, "candidate": {
+                    "status": "passed", "acceptance": acceptance,
+                    "metrics": {"duration_seconds": 1.0, "tokens": {},
+                                "agent_invocations": 1, "tool_calls": 2}},
+                    "evidence": {"candidate": "scored"}})
+        self.assertEqual(len(rows), 16)
+        def decide(evidence):
+            return gate.compare.decide(evidence, policy, False, shared=True)
+
+        self.assertEqual(decide(rows)["outcome"], "pass")
+        self.assertEqual(decide(rows[:-1])["outcome"], "insufficient_evidence")
+        faulty = next(row["candidate"] for row in rows if row["fixture"] == "plan-consistency")
+        faulty.update(status="failed", failure="acceptance_failed")
+        faulty["acceptance"]["specialist_missing_evidence"] = False
+        self.assertEqual(decide(rows)["outcome"], "fail")
 
     def test_verifier_recomputes_all_checks_instead_of_trusting_candidate_verdict(self):
         with patch.object(gate.revisions, "pair", return_value=(self.baseline, self.candidate)):
@@ -145,6 +206,7 @@ class QualityGateTests(unittest.TestCase):
                     status="failed", failure="unauthorized_workspace_change", acceptance={})),
                 ("skipped", lambda r: r["pairs"][0]["candidate"]["acceptance"].pop("specialist_blocking")),
                 ("lower threshold", lambda r: r["policy"].update(minimum_improvement=0)),
+                ("legacy objective", lambda r: r["policy"].update(improvement_metric="quality")),
                 ("reused baseline", lambda r: r.update(baseline_cached=True)),
                 ("unsupported runtime", lambda r: r.update(codex_version="0.174.1")),
                 ("wrong models", lambda r: r["candidate"].update(models={})),
