@@ -51,12 +51,12 @@ def pair(before, after, repeat=1):
 
 class ComparisonTests(unittest.TestCase):
     def setUp(self):
-        self.policy = compare.Policy((NAME,), 1, 120, "input_tokens", 10, 15, {}, False)
+        self.policy = compare.Policy((NAME,), 1, 120, None, 10, 15, {}, False, ("input_tokens",))
 
     def test_quality_first_and_executable_improvement(self):
         observed = compare.decide([pair(report(BASELINE), report(CANDIDATE, 80))], self.policy, True)
         self.assertEqual(observed["outcome"], "pass")
-        self.assertEqual(observed["improvement"]["observed"], 20)
+        self.assertEqual(observed["improvements"]["input_tokens"]["observed"], 20)
         self.assertEqual(observed["quality"]["candidate"]["security"]["score"], 100)
         self.assertIsNone(observed["quality"]["candidate"]["maintainability"]["score"])
         rejected = compare.decide([pair(report(BASELINE), report(CANDIDATE, 1, "specialist_blocking"))],
@@ -65,8 +65,40 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn(f"{NAME}#1:specialist_blocking", rejected["critical_failures"])
         self.assertEqual(rejected["efficiency"]["input_tokens"]["pairs"], 0)
 
+    def test_default_non_regression_and_mandatory_evidence(self):
+        policy = replace(self.policy, improvement_metrics=())
+        good = pair(report(BASELINE), report(CANDIDATE))
+        improved = pair(report(BASELINE, fail="controller_blocking"), report(CANDIDATE))
+        for row in (good, improved):
+            decision = compare.decide([row], policy, True)
+            self.assertEqual(decision["outcome"], "pass")
+            self.assertEqual(decision["objectives"], ["non_regression"])
+            self.assertEqual(decision["improvements"], {})
+        worse = pair(report(BASELINE), report(CANDIDATE, fail="controller_blocking"))
+        failed = compare.decide([worse], policy, True)
+        self.assertEqual(failed["outcome"], "fail")
+        self.assertIn("quality", failed["quality_regressions"])
+        missing = compare.decide([pair(report(BASELINE), None)], policy, True)
+        self.assertEqual(missing["outcome"], "insufficient_evidence")
+
+    def test_mixed_improvement_targets_are_all_required(self):
+        policy = replace(self.policy, improvement_metrics=("quality", "input_tokens"), repetitions=2,
+                         minimum_improvement=1)
+        baseline_gap = pair(report(BASELINE, fail="controller_blocking"), report(CANDIDATE))
+        unchanged_tokens = pair(report(BASELINE), report(CANDIDATE), 2)
+        smaller = pair(report(BASELINE), report(CANDIDATE, 80), 2)
+        self.assertEqual(compare.decide([baseline_gap, smaller], policy, True)["outcome"], "pass")
+        # A quality target and an efficiency target are both mandatory, and
+        # efficiency is measured only on successful pairs.
+        divergent = [pair(report(BASELINE), report(CANDIDATE, 80)), smaller]
+        verdict = compare.decide(divergent, policy, True)
+        self.assertEqual(verdict["outcome"], "fail")
+        self.assertFalse(verdict["improvements"]["quality"]["supported"])
+        self.assertTrue(verdict["improvements"]["input_tokens"]["supported"])
+        self.assertNotEqual(compare.decide([baseline_gap, unchanged_tokens], policy, True)["outcome"], "pass")
+
     def test_quality_improvement_and_projection_identity(self):
-        policy = replace(self.policy, improvement_metric="quality", minimum_improvement=1)
+        policy = replace(self.policy, improvement_metrics=("quality",), minimum_improvement=1)
         rows = [pair(report(BASELINE, fail="controller_blocking"), report(CANDIDATE))]
         self.assertEqual(compare.decide(rows, policy, True)["outcome"], "pass")
         self.assertEqual(compare.decide(rows, policy, False)["outcome"], "insufficient_evidence")
@@ -77,7 +109,7 @@ class ComparisonTests(unittest.TestCase):
         after = report(CANDIDATE, fail="controller_blocking")
         decision = compare.decide([pair(before, after)], policy, True)
         self.assertEqual(decision["outcome"], "fail")
-        self.assertFalse(decision["improvement"]["supported"])
+        self.assertFalse(decision["improvements"]["quality"]["supported"])
 
     def test_missing_unsupported_and_unauthorized_evidence(self):
         baseline = report(BASELINE)

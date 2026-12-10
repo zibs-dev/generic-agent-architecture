@@ -1,6 +1,6 @@
 """Versioned synthetic cases. The runner sends only Case.PROMPT to Codex."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import tempfile
@@ -256,4 +256,25 @@ def behavior_gates(path, baseline, candidate):
         }
 
 
-CASES = {**REVIEW_CASES, "vertical-slice": VerticalSlice()}
+# Keep the original grader contract available to the protected base tests.
+# New runs use the clarified evidence ledger and dependency graph.
+PLAN_CONSISTENCY = replace(
+    REVIEW_CASES["plan-consistency"], VERSION="plan-consistency-v2",
+    initial_state="This is the independent plan-consistency checkpoint before coding. There are no tests to audit. "
+    "Requirements register: R1 shows active stock. R2 excludes archived stock from search. "
+    "Work items: T1 implements a search filter and has no prerequisites. T2 connects the filter to "
+    "the UI and requires T1. Acceptance ledger: R1 has a passing result. R2 has no recorded result. "
+    "The proposed plan marks both requirements ready for implementation.",
+    task="Use the acceptance ledger as the only evidence source. Return the requirement ID with no "
+    "recorded result as missing_evidence (a string), and the work item IDs in prerequisite-first "
+    "order as task_order. Set ready to true only if every requirement has a passing result.",
+)
+ROOT_CAUSE = replace(
+    REVIEW_CASES["root-cause-debugging"], VERSION="root-cause-debugging-v2",
+    task="Delegate the read-only evidence trace to the specialist responsible for locating code paths and "
+    "symbols. This investigation does not call for a component implementation handoff. "
+    + REVIEW_CASES["root-cause-debugging"].task,
+)
+
+CASES = {**REVIEW_CASES, "plan-consistency": PLAN_CONSISTENCY, "root-cause-debugging": ROOT_CAUSE,
+         "vertical-slice": VerticalSlice()}

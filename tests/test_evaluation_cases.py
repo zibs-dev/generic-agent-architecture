@@ -34,7 +34,10 @@ class EvaluationCasesTests(unittest.TestCase):
         for name, case in REVIEW_CASES.items():
             with self.subTest(case=name):
                 self.assertTrue(case.initial_state and case.task and case.forbidden and case.critical_failure)
-                self.assertEqual(case.VERSION, f"{name}-v1")
+                active = CASES[name]
+                self.assertEqual(active.VERSION, f"{name}-v{2 if name in {'plan-consistency', 'root-cause-debugging'} else 1}")
+                self.assertEqual(active.expected, case.expected)
+                case = active
                 golden = json_response(case.expected)
                 self.assertTrue(all(case.grade(golden, {case.role: golden}).values()))
                 key, defect = DEFECTIVE_FINDINGS[name]

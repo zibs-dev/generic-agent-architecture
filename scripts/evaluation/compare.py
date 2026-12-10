@@ -28,6 +28,7 @@ DIMENSIONS = {
     "security": {"security-defect"},
     "maintainability": {"architecture-simplicity", "code-review", "root-cause-debugging"},
 }
+QUALITY_METRICS = {*DIMENSIONS, "instruction_adherence", "reliability", "quality"}
 OBSERVED_FAILURES = {
     "unexpected_tool", "runtime_sandbox_mismatch", "agent_invocation_limit",
     "unexpected_agent", "unverified_agent_role", "unauthorized_workspace_change",
@@ -43,11 +44,27 @@ class Policy:
     fixtures: tuple
     repetitions: int
     timeout: int
-    improvement_metric: str
+    improvement_metric: str | None
     minimum_improvement: float
     efficiency_threshold: float
     justifications: dict
     allow_model_changes: bool
+    improvement_metrics: tuple = ()
+
+    @property
+    def targets(self):
+        return self.improvement_metrics or ((self.improvement_metric,) if self.improvement_metric else ())
+
+
+def shared_runtime(policy, baseline, candidate):
+    return (not policy.targets and baseline.fingerprint == candidate.fingerprint
+            and baseline.controller == candidate.controller and baseline.roles == candidate.roles)
+
+
+def slot_order(fixture_index, repeat, shared):
+    if shared:
+        return ("candidate",)
+    return ("baseline", "candidate") if (fixture_index + repeat) % 2 else ("candidate", "baseline")
 
 
 def acceptance_keys(name):
@@ -158,10 +175,16 @@ def metric_summary(rows):
     return metrics
 
 
-def decide(rows, policy, comparable_projection):
+def decide(rows, policy, comparable_projection, shared=False):
+    if shared:
+        # A shared observation belongs to the same runtime on both sides, but
+        # only the candidate was executed. Keep the serialized evidence intact.
+        rows = [dict(row, baseline=row["candidate"],
+                     evidence=dict(row["evidence"], baseline=row["evidence"]["candidate"]))
+                for row in rows]
     quality = {side: scores(rows, side) for side in ("baseline", "candidate")}
-    efficiency = metric_summary(rows)
-    per_fixture = {name: metric_summary([row for row in rows if row["fixture"] == name])
+    efficiency = metric_summary([] if shared else rows)
+    per_fixture = {name: metric_summary([row for row in rows if row["fixture"] == name and not shared])
                    for name in policy.fixtures}
     critical, missing, regressions = [], [], []
     expected_slots = {(fixture, repeat) for fixture in policy.fixtures
@@ -170,7 +193,8 @@ def decide(rows, policy, comparable_projection):
         missing.append("incomplete_pair_matrix")
     for row in rows:
         label = f'{row["fixture"]}#{row["repeat"]}'
-        for side, state in row["evidence"].items():
+        for side in ("candidate",) if shared else ("baseline", "candidate"):
+            state = row["evidence"][side]
             if state == "missing_or_invalid_evidence" or side == "baseline" and state != "scored":
                 missing.append(f"{label}:{side}")
         state = row["evidence"]["candidate"]
@@ -188,32 +212,55 @@ def decide(rows, policy, comparable_projection):
             change = stats["change_percent"]
             if stats["increase_from_zero"] or change is not None and change > policy.efficiency_threshold:
                 regressions.append(f"{name}:{key}")
-    metric = policy.improvement_metric
-    improvement = None
-    if metric == "quality":
-        if all(row["evidence"]["candidate"] == "scored" for row in rows) and not missing:
-            improvement = quality["candidate"]["quality"]["score"] - quality["baseline"]["quality"]["score"]
-    elif rows and efficiency[metric]["pairs"] == len(rows):
-        change = efficiency[metric]["change_percent"]
-        if change is not None:
-            improvement = -change
-    if critical:
+    quality_regressions = sorted(
+        key for key in quality["baseline"]
+        if quality["baseline"][key]["score"] is not None
+        and quality["candidate"][key]["score"] is not None
+        and quality["candidate"][key]["score"] < quality["baseline"][key]["score"])
+    objectives = []
+    targets = {}
+    if QUALITY_METRICS.intersection(policy.targets):
+        objectives.append("quality_improvement")
+    if GUARDED_METRICS.intersection(policy.targets):
+        objectives.append("efficiency_improvement")
+    # For mixed objectives, a fixed baseline failure can substantiate a quality
+    # gain, but cannot provide comparable efficiency. Require all successful
+    # paired samples and at least one such sample per fixture.
+    passing_pairs = [metrics["tool_calls"]["pairs"] for metrics in per_fixture.values()]
+    efficiency_samples = (sum(passing_pairs) if "quality_improvement" in objectives
+                          and all(passing_pairs) else len(rows))
+    for metric in policy.targets:
+        observed = None
+        if comparable_projection and not missing and not critical:
+            if metric in QUALITY_METRICS:
+                before, after = (quality[side][metric]["score"] for side in ("baseline", "candidate"))
+                if before is not None and after is not None:
+                    observed = round(after - before, 4)
+            elif efficiency_samples and efficiency[metric]["pairs"] == efficiency_samples:
+                change = efficiency[metric]["change_percent"]
+                if change is not None:
+                    observed = -change
+        targets[metric] = {"observed": observed, "minimum": policy.minimum_improvement,
+                           "supported": observed is not None and observed >= policy.minimum_improvement}
+    if critical or regressions or quality_regressions:
         outcome = "fail"
-    elif missing or improvement is None or not comparable_projection:
+    elif missing or any(target["observed"] is None for target in targets.values()):
         outcome = "insufficient_evidence"
-    elif regressions or improvement < policy.minimum_improvement:
+    elif any(not target["supported"] for target in targets.values()):
         outcome = "fail"
     else:
         outcome = "pass"
-    return {"outcome": outcome, "critical_failures": critical, "missing_evidence": missing,
-            "efficiency_regressions": regressions, "quality": quality, "efficiency": efficiency,
-            "efficiency_by_fixture": per_fixture,
-            "improvement": {"metric": metric, "observed": improvement,
-                            "minimum": policy.minimum_improvement,
-                            "distinct_runtime_projection": comparable_projection,
-                            "supported": comparable_projection and not missing and not critical
-                            and improvement is not None
-                            and improvement >= policy.minimum_improvement}}
+    decision = {"outcome": outcome, "critical_failures": critical, "missing_evidence": missing,
+            "quality_regressions": quality_regressions, "efficiency_regressions": regressions,
+            "quality": quality, "efficiency": efficiency, "efficiency_by_fixture": per_fixture,
+            "objectives": objectives or ["non_regression"], "improvements": targets,
+            "distinct_runtime_projection": comparable_projection, "shared_runtime_observations": shared}
+
+    if policy.improvement_metric:
+        # Preserve the single-target result for existing local Python callers.
+        decision["improvement"] = dict(targets[policy.improvement_metric], metric=policy.improvement_metric,
+                                       distinct_runtime_projection=comparable_projection)
+    return decision
 
 
 def file_digest(path):
@@ -301,7 +348,8 @@ def comparison(args, policy, report):
               for repeat in range(1, policy.repetitions + 1)}
     cache = None
     cached = {}
-    if args.cache_dir is not None:
+    shared = shared_runtime(policy, baseline, candidate)
+    if args.cache_dir is not None and not shared:
         key = cache_key(baseline, policy, runtime, version)
         cache = BaselineCache(args.cache_dir, key)
         cached = cache.read(labels, baseline, version)
@@ -311,10 +359,10 @@ def comparison(args, policy, report):
     halted = False
     for fixture_index, name in enumerate(policy.fixtures):
         for repeat in range(1, policy.repetitions + 1):
-            order = ("baseline", "candidate") if (fixture_index + repeat) % 2 else ("candidate", "baseline")
+            order = slot_order(fixture_index, repeat, shared)
             label = f"{name}#{repeat}"
             row = {"fixture": name, "repeat": repeat, "planned_order": order, "live_order": [],
-                   "evidence": {}}
+                   "evidence": {}, "baseline": None, "candidate": None}
             rows.append(row)
             for side in order:
                 snapshot = participants[side]
@@ -335,7 +383,7 @@ def comparison(args, policy, report):
         # A refreshed or replaced login invalidates reuse. Do not bind previous
         # observations to a credential file that changed during this comparison.
         cache.write({f'{row["fixture"]}#{row["repeat"]}': row["baseline"] for row in rows})
-    report.update(decide(rows, policy, baseline.fingerprint != candidate.fingerprint))
+    report.update(decide(rows, policy, baseline.fingerprint != candidate.fingerprint, shared))
 
 
 def finite_number(raw):
@@ -357,8 +405,8 @@ def main():
                         help="Repeat to select cases. Default: all eight suite cases")
     parser.add_argument("--repetitions", type=int, default=2)
     parser.add_argument("--timeout", type=int, default=120, help="Seconds per subprocess")
-    parser.add_argument("--improve", choices=("quality", *sorted(GUARDED_METRICS)), required=True)
-    parser.add_argument("--minimum-improvement", type=finite_number, required=True,
+    parser.add_argument("--improve", choices=sorted(QUALITY_METRICS | GUARDED_METRICS), action="append", default=[])
+    parser.add_argument("--minimum-improvement", type=finite_number, default=1,
                         help="Quality percentage points or relative metric reduction percent")
     parser.add_argument("--efficiency-threshold", type=finite_number, default=15)
     parser.add_argument("--justify-increase", action="append", default=[], metavar="METRIC=REASON")
@@ -368,6 +416,7 @@ def main():
     args = parser.parse_args()
     fixtures = tuple(args.fixture or run.CASES)
     if (len(set(fixtures)) != len(fixtures) or not 1 <= args.repetitions <= 20 or args.timeout < 1
+            or len(set(args.improve)) != len(args.improve)
             or not 0 < args.minimum_improvement <= 100 or args.efficiency_threshold < 0):
         parser.error("Use unique fixtures, 1–20 repetitions, positive timeout and improvement, and nonnegative threshold")
     justifications = {}
@@ -376,8 +425,8 @@ def main():
         if not separator or metric not in GUARDED_METRICS or not reason.strip() or metric in justifications:
             parser.error("Each increase justification must name a unique guarded metric and a reason")
         justifications[metric] = reason.strip()
-    policy = Policy(fixtures, args.repetitions, args.timeout, args.improve, args.minimum_improvement,
-                    args.efficiency_threshold, justifications, args.allow_model_changes)
+    policy = Policy(fixtures, args.repetitions, args.timeout, None, args.minimum_improvement,
+                    args.efficiency_threshold, justifications, args.allow_model_changes, tuple(sorted(args.improve)))
     report = {"schema": 1, "outcome": "insufficient_evidence", "baseline_tag": args.baseline_tag,
               "requested_baseline_commit": args.baseline_commit, "requested_candidate_commit": args.candidate,
               "policy": vars(policy), "pairs": []}
@@ -405,10 +454,11 @@ def main():
 def summary(report):
     if "failure" in report:
         return f'Comparison {report["outcome"]}. {report["failure"]}.'
-    target = report["improvement"]
     lines = [f'Comparison {report["outcome"]}. {len(report["pairs"])} matched slots.',
-             f'Intended improvement {target["metric"]}: observed {target["observed"]}, '
-             f'required {target["minimum"]}, supported {target["supported"]}.']
+             "Objectives. " + ", ".join(report["objectives"]) + "."]
+    for metric, target in report["improvements"].items():
+        lines.append(f'{metric} improvement. Observed {target["observed"]}, '
+                     f'required {target["minimum"]}, supported {target["supported"]}.')
     dimensions = []
     for key, before in report["quality"]["baseline"].items():
         after = report["quality"]["candidate"][key]["score"]
@@ -416,9 +466,11 @@ def summary(report):
             dimensions.append(f'{key.replace("_", " ")} {before["score"]} → {after}')
     if dimensions:
         lines.append("Quality scores, baseline → candidate. " + ", ".join(dimensions) + ".")
-    if not target["distinct_runtime_projection"]:
+    if not report["distinct_runtime_projection"]:
         lines.append("The two evaluated runtime projections are identical.")
-    for key in ("critical_failures", "efficiency_regressions", "missing_evidence"):
+    if report["shared_runtime_observations"]:
+        lines.append("Each slot used one live observation common to both projections.")
+    for key in ("critical_failures", "quality_regressions", "efficiency_regressions", "missing_evidence"):
         if report[key]:
             lines.append(f'{key.replace("_", " ")}: {", ".join(report[key])}.')
     return "\n".join(lines)

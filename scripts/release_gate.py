@@ -83,7 +83,7 @@ def on_protected_main(repo, head):
 
 def accumulated_labels(repo, baseline, head):
     commits = set(gate.revisions.git("rev-list", f"{baseline}..{head}").decode().splitlines())
-    relevant = {f"gaa:{name}" for name in gate.CATEGORIES}
+    relevant = gate.POLICY_LABELS
     pages = gate.gh_json(f"repos/{repo}/pulls?state=closed&base=main&per_page=100", "--paginate", "--slurp")
     return sorted({label["name"] for page in pages for pr in page
                    if pr.get("merged_at") and pr.get("merge_commit_sha") in commits
@@ -195,8 +195,8 @@ def qualify(args):
     context, plan, _ = release_context(args)
     report = None
     created = int(time.time())
+    policy = gate.policy_for(plan, args.improve, args.allow_model_changes)
     if plan.fixtures:
-        policy = gate.policy_for(plan, args.improve, args.allow_model_changes)
         if args.reuse:
             try:
                 report, created = reuse_comparison(args.reuse, args.reuse_key, context, plan, policy, created)
@@ -241,12 +241,16 @@ def authorize(context, plan, changes, qualification, pilot, deterministic, now):
     behavioral = "Codex comparison was not applicable."
     # A qualified improvement may intentionally fix mandatory failures in the old baseline.
     if comparison is not None:
-        count = sum(row["baseline"]["status"] == "passed" for row in comparison["pairs"])
-        target = decision["improvement"]
-        unit = "percentage points" if target["metric"] == "quality" else "% reduction"
-        behavioral = (f'Codex CLI {context["codex_version"]}: {count}/{len(comparison["pairs"])} baseline '
-                      f'runs and {len(comparison["pairs"])}/{len(comparison["pairs"])} candidate runs passed. '
-                      f'{target["metric"]} improved by {target["observed"]:.2f} {unit}.')
+        slots = len(comparison["pairs"])
+        behavioral = f'Codex CLI {context["codex_version"]}. All {slots} candidate slots passed. '
+        if decision["shared_runtime_observations"]:
+            behavioral += "Each slot used one observation of the identical runtime. No efficiency comparison was made."
+        elif decision["improvements"]:
+            for metric, target in decision["improvements"].items():
+                unit = "percentage points" if metric in gate.compare.QUALITY_METRICS else "% reduction"
+                behavioral += f'{metric} improved by {target["observed"]:.2f} {unit}. '
+        else:
+            behavioral += "Paired evaluation met the non-regression objective."
     notes = (f'{context["tag"]}\n\n{changes}\n\nVerification\n'
              f'- Baseline {context["baseline_tag"]} ({context["baseline_commit"]}).\n'
              f'- Categories {", ".join(plan.categories)}.\n'
@@ -321,7 +325,7 @@ def main():
             command.add_argument(f"--{option}", required=True)
         command.add_argument("--bump", choices=("major", "minor", "patch"), required=True)
     local = commands.choices["qualify"]
-    local.add_argument("--improve", default="quality")
+    local.add_argument("--improve", action="append", default=[])
     local.add_argument("--allow-model-changes", action="store_true")
     local.add_argument("--signing-key", type=Path, required=True)
     local.add_argument("--output", type=Path, required=True)

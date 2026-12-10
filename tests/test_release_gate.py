@@ -87,6 +87,27 @@ class ReleaseGateTests(unittest.TestCase):
             with self.assertRaisesRegex(gate.GateError, "verdict: fail"):
                 release.authorize(CONTEXT, plan, "- Improvement", invalid, self.pilot(), "success", NOW)
 
+    def test_release_accumulates_named_objectives_from_merged_prs(self):
+        names = ["gaa:quality-improvement:security", "gaa:efficiency:input_tokens"]
+        merged = {"merged_at": "2026-12-10", "merge_commit_sha": HEAD,
+                  "labels": [{"name": name} for name in [*names, "unrelated"]]}
+        with (patch.object(gate.revisions, "git", return_value=f"{HEAD}\n".encode()),
+              patch.object(gate, "gh_json", return_value=[[merged, {**merged, "merge_commit_sha": BASE}]])):
+            labels = release.accumulated_labels("example/gaa", BASE, HEAD)
+        self.assertEqual(labels, sorted(names))
+        plan = gate.classify(["CHANGELOG.md"], labels)
+        self.assertEqual(gate.policy_for(plan, [], False).improvement_metrics, ("input_tokens", "security"))
+
+    def test_release_notes_describe_shared_runtime_without_measured_gain(self):
+        plan = gate.classify(["AGENTS.md"])
+        qualification = self.evidence("release-qualification", comparison={"pairs": [{"baseline": None}]})
+        with patch.object(release, "validate_qualification", return_value={
+                "shared_runtime_observations": True, "improvements": {}}):
+            result = release.authorize(CONTEXT, plan, "- Maintenance", qualification, self.pilot(), "success", NOW)
+        self.assertIn("All 1 candidate slots passed", result.notes)
+        self.assertIn("one observation of the identical runtime", result.notes)
+        self.assertNotIn("improved", result.notes)
+
     def test_stale_either_signature_and_missing_pilot_or_deterministic_block(self):
         plan = gate.classify(["CHANGELOG.md"])
         qualification = self.evidence("release-qualification", comparison=None)
@@ -102,7 +123,7 @@ class ReleaseGateTests(unittest.TestCase):
 
     def test_reuse_keeps_original_age_and_requires_exact_improvement_policy(self):
         plan = gate.classify(["payload/.codex/agents/security-reviewer.toml"])
-        policy = gate.policy_for(plan, "quality", False)
+        policy = gate.policy_for(plan, [], False)
         report = {"policy": release.asdict(policy), "pairs": []}
         previous = {"schema": 1, "binding": {"pr": 42, "head": HEAD, "repository": CONTEXT["repository"]},
                     "policy_digest": gate.policy_digest(), "comparison": report, "created": NOW - 123}

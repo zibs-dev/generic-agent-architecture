@@ -28,6 +28,12 @@ MAX_COMMENT = 60_000
 MAX_EVIDENCE = 2_000_000
 MAX_AGE = 24 * 60 * 60
 CATEGORIES = ("behavioral", "efficiency", "framework", "documentation")
+QUALITY_LABELS = {"gaa:quality-improvement": "quality",
+                  **{f"gaa:quality-improvement:{metric}": metric
+                     for metric in sorted(compare.QUALITY_METRICS - {"quality"})}}
+EFFICIENCY_LABELS = {f"gaa:efficiency:{metric}": metric for metric in sorted(compare.GUARDED_METRICS)}
+POLICY_LABELS = {f"gaa:{name}" for name in CATEGORIES} | QUALITY_LABELS.keys() | EFFICIENCY_LABELS.keys()
+
 ROLE_CASES = {
     "requirements-analyst": ("requirements-clarification",),
     "architect": ("architecture-simplicity", "plan-consistency"),
@@ -62,11 +68,18 @@ class Plan:
     fixtures: tuple
     compatibility: bool
     model_changes_eligible: bool
+    improvement_targets: tuple = ()
 
 
 def classify(paths, labels=(), *, reviewed_release_edits=()):
     categories = {key for key in CATEGORIES if f"gaa:{key}" in labels}
-    fixtures = set()
+    quality_targets = {QUALITY_LABELS[label] for label in labels if label in QUALITY_LABELS}
+    efficiency_targets = {EFFICIENCY_LABELS[label] for label in labels if label in EFFICIENCY_LABELS}
+    if quality_targets:
+        categories.add("behavioral")
+    if efficiency_targets:
+        categories.add("efficiency")
+    fixtures = set(run.CASES) if quality_targets else set()
     compatibility = False
     model_changes_eligible = False
     all_cases = set(run.CASES)
@@ -103,7 +116,8 @@ def classify(paths, labels=(), *, reviewed_release_edits=()):
             if path.startswith("templates/"):
                 compatibility = True
                 categories.add("framework")
-        elif (path in {"VERSION", ".gitignore", "scripts/quality_gate.py", "scripts/release_gate.py"}
+        elif (path in {"VERSION", ".gitignore", "scripts/quality_gate.py", "scripts/release_gate.py",
+                       "scripts/consumer_pilot.py"}
               or path.startswith(("scripts/evaluation/", ".github/", "tests/"))):
             categories.add("framework")
             compatibility |= path in {"VERSION", "tests/test_framework.py"}
@@ -117,7 +131,7 @@ def classify(paths, labels=(), *, reviewed_release_edits=()):
         fixtures.update(all_cases)
     return Plan(tuple(key for key in CATEGORIES if key in categories),
                 tuple(name for name in run.CASES if name in fixtures), compatibility,
-                model_changes_eligible)
+                model_changes_eligible, tuple(sorted(quality_targets | efficiency_targets)))
 
 
 def checked_sha(value):
@@ -154,10 +168,22 @@ def classify_revision(base, head, labels=()):
 def policy_for(plan, improve, allow_models):
     if type(allow_models) is not bool or allow_models and not plan.model_changes_eligible:
         raise GateError("model changes are not declared on an eligible path")
-    allowed = compare.GUARDED_METRICS if "efficiency" in plan.categories else {"quality", *compare.GUARDED_METRICS}
-    if not isinstance(improve, str) or improve not in allowed:
-        raise GateError("choose a measured improvement for this classification")
-    return compare.Policy(plan.fixtures, 2, 120, improve, 1, 15, {}, allow_models)
+    # The protected base still exercises the former single-target Python API.
+    # CLI options and signed claims use lists and never take this legacy route.
+    legacy_efficiency = isinstance(improve, str) and improve in compare.GUARDED_METRICS
+    if isinstance(improve, str):
+        improve = [] if improve == "quality" and "efficiency" not in plan.categories else [improve]
+    if not isinstance(improve, (list, tuple)) or any(not isinstance(metric, str) for metric in improve):
+        raise GateError("invalid improvement targets")
+    selected = set(improve)
+    targets = set(plan.improvement_targets)
+    if "efficiency" in plan.categories and not targets & compare.GUARDED_METRICS:
+        if legacy_efficiency:
+            return compare.Policy(plan.fixtures, 2, 120, improve[0], 1, 15, {}, allow_models)
+        raise GateError("add a trusted gaa:efficiency:<metric> label")
+    if selected - targets or len(selected) != len(improve):
+        raise GateError("improvement targets must match trusted classification labels")
+    return compare.Policy(plan.fixtures, 2, 120, None, 1, 15, {}, allow_models, tuple(sorted(targets)))
 
 
 def canonical(value):
@@ -183,7 +209,7 @@ def pr_context(repo, number):
         raise GateError("PR must be open against the protected main branch")
     return {"repository": repo.lower(), "pr": number, "base": checked_sha(pr["base"]["sha"]),
             "head": checked_sha(pr["head"]["sha"]), "labels": sorted(label["name"] for label in pr["labels"]
-                                                                     if label["name"] in {f"gaa:{k}" for k in CATEGORIES})}
+                                                                     if label["name"] in POLICY_LABELS)}
 
 
 def require_unique_head(context):
@@ -250,7 +276,9 @@ def decode_submission(body, public_key):
 
 def validate_report(report, context, plan, args):
     proposed = report["policy"]
-    policy = policy_for(plan, proposed["improvement_metric"], proposed["allow_model_changes"])
+    if proposed.get("improvement_metric") is not None or not isinstance(proposed.get("improvement_metrics"), (list, tuple)):
+        raise GateError("comparison policy or baseline reuse is incompatible")
+    policy = policy_for(plan, proposed["improvement_metrics"], proposed["allow_model_changes"])
     if canonical(proposed) != canonical(asdict(policy)) or report["baseline_cached"] is not False:
         raise GateError("comparison policy or baseline reuse is incompatible")
     if type(report["schema"]) is not int or report["schema"] != 1 or report["baseline_tag"] != args.baseline_tag:
@@ -269,17 +297,21 @@ def validate_report(report, context, plan, args):
                     "models": {name: snapshot.models(run.FIXTURES[name]) for name in policy.fixtures}}
         if report[side] != expected:
             raise GateError("comparison identity, projection or models do not match")
+    shared = compare.shared_runtime(policy, baseline, candidate)
     for index, row in enumerate(rows):
         fixture = row["fixture"]
-        order = ["baseline", "candidate"] if (index // policy.repetitions + row["repeat"]) % 2 else [
-            "candidate", "baseline"]
-        if row["live_order"] != order or row["planned_order"] != order:
+        order = list(compare.slot_order(index // policy.repetitions, row["repeat"], shared))
+        live_order = row.get("live_order")
+        if (row.get("planned_order") != order or not isinstance(live_order, list)
+                or live_order != order[:len(live_order)]):
             raise GateError("comparison runs are missing or out of order")
+        if any((row.get(side) is not None) != (side in live_order) for side in ("baseline", "candidate")):
+            raise GateError("comparison run evidence does not match the execution order")
         row["evidence"] = {
-            side: compare.evidence_state(row[side], fixture, snapshot, args.codex_version)
+            side: compare.evidence_state(row.get(side), fixture, snapshot, args.codex_version)
             for side, snapshot in (("baseline", baseline), ("candidate", candidate))
         }
-    decision = compare.decide(rows, policy, baseline.fingerprint != candidate.fingerprint)
+    decision = compare.decide(rows, policy, baseline.fingerprint != candidate.fingerprint, shared)
     if decision["outcome"] != "pass":
         raise GateError(f'trusted comparison verdict: {decision["outcome"]}')
     return decision
@@ -315,10 +347,10 @@ def qualify(args):
     if revisions.git("status", "--porcelain").strip():
         raise GateError("trusted checkout must be clean")
     plan = classify_revision(context["base"], context["head"], context["labels"])
+    policy = policy_for(plan, args.improve, args.allow_model_changes)
     if not plan.fixtures:
         print("Behavioral evidence not applicable. GitHub Actions runs deterministic validation.")
         return
-    policy = policy_for(plan, args.improve, args.allow_model_changes)
     settings = SimpleNamespace(baseline_tag=args.baseline_tag, baseline_commit=args.baseline_commit,
                                candidate=context["head"], cache_dir=None)
     report = {"schema": 1, "baseline_tag": args.baseline_tag, "policy": asdict(policy), "pairs": []}
@@ -386,7 +418,7 @@ def main():
     common(local)
     local.add_argument("--repo", required=True)
     local.add_argument("--pr", required=True, type=int)
-    local.add_argument("--improve", default="quality")
+    local.add_argument("--improve", action="append", default=[])
     local.add_argument("--allow-model-changes", action="store_true")
     local.add_argument("--signing-key", type=Path)
     local.add_argument("--submit", action="store_true")
