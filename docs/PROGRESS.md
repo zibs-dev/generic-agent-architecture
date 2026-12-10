@@ -1,6 +1,14 @@
 # Project progress
 
-Slice 007 is implemented and verified locally. Slice 008 is next in the [development plan](DEVELOPMENT_PLAN.md). Hosted release verification requires the [one-time repository setup](RELEASING.md#one-time-github-configuration) and the Slice 008 pilot evidence producer.
+Slice 008 consumer validation and objective-aware qualification have been verified locally. Hosted PR qualification requires the reviewed policy on `main` and signed evidence for the updated PR. Hosted release verification also requires the [one-time repository setup](RELEASING.md#one-time-github-configuration).
+
+## Slice 008 qualification policy
+
+- Non-regression is the default evaluation objective. Trusted GitHub labels pin any quality and efficiency targets for PR and release qualification. Mixed classifications retain every applicable requirement, including compatibility. PR review verifies change-specific evidence. [Acceptance policy](../RELEASE_QUALITY.md#evaluation-objectives-and-acceptance)
+- An identical runtime projection uses one fresh observation per required slot. The verifier checks the candidate commit, model configuration, fixture, execution order, required role launches and mandatory assertions. Shared observations produce no paired efficiency claim. Existing signed evidence still requires the same policy and other compatibility checks.
+- The original PR run hit the Codex usage limit with mandatory slots outstanding and failed two plan-consistency assertions. A non-regression objective still blocks that evidence. The first local rerun completed ten of sixteen slots successfully, recorded four wrong-role launches and timed out twice. The revised plan-consistency and root-cause fixtures clarify specialist responsibilities while retaining their original independent graders.
+- The GitHub workflow's deterministic step passed locally in network-disabled Python 3.11 containers with 70 candidate tests and 63 protected-base tests. The exact Slice 008 branch passed 67 tests, and a disposable copy integrating Slice 008 with the policy changes passed 74. Independent review confirmed that compatibility with the base test suite does not permit legacy objective claims in signed evidence.
+- The second full comparison against Slice 008 commit `d6e29f6` passed 14 slots and timed out in two. Targeted live reruns of those two slots both passed. The trusted verifier accepted the resulting 16-slot local diagnostic matrix with equal quality scores and no critical failures. The full command's timeout result remains insufficient. The [local evidence](evidence/008-objective-qualification.json) retains the full-run outcomes and the unsigned diagnostic separately. Hosted PR and release qualification were not submitted.
 
 ## Slice 007 closeout
 

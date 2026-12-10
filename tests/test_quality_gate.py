@@ -201,6 +201,7 @@ class QualityGateTests(unittest.TestCase):
             gate.validate_report(self.report(), CONTEXT, self.plan, ARGS)
             mutations = (
                 ("missing slot", lambda r: r["pairs"].pop()),
+                ("out-of-order live runs", lambda r: r["pairs"][0].update(live_order=["candidate", "baseline"])),
                 ("unauthorized", lambda r: r["pairs"][0]["candidate"].update(
                     status="failed", failure="unauthorized_workspace_change", acceptance={})),
                 ("skipped", lambda r: r["pairs"][0]["candidate"]["acceptance"].pop("specialist_blocking")),
@@ -217,6 +218,16 @@ class QualityGateTests(unittest.TestCase):
                     report = self.report()
                     mutate(report)
                     gate.validate_report(report, CONTEXT, self.plan, ARGS)
+
+    def test_halted_comparison_reports_insufficient_evidence(self):
+        report = self.report()
+        row = report["pairs"][0]
+        unrun_side = row["planned_order"][1]
+        row["live_order"] = row["planned_order"][:1]
+        row[unrun_side] = None
+        with patch.object(gate.revisions, "pair", return_value=(self.baseline, self.candidate)):
+            with self.assertRaisesRegex(gate.GateError, "trusted comparison verdict: insufficient_evidence"):
+                gate.validate_report(report, CONTEXT, self.plan, ARGS)
 
     def test_stale_replayed_or_incompatible_bindings_are_rejected(self):
         good = {"schema": 1, "binding": CONTEXT, "policy_digest": "trusted",

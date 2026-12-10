@@ -157,11 +157,23 @@ def rollout_threads(home, workspace, cli_version):
         for outcome in terminal:
             if outcome.get("error") is not None:
                 raise Failure(error_code(json.dumps(outcome["error"])))
-        answer = None
-        if terminal and terminal[-1]["type"] == "task_complete":
-            answer = terminal[-1].get("last_agent_message")
         source = metadata["source"]
         spawn = source.get("subagent", {}).get("thread_spawn") if isinstance(source, dict) else None
+        answer = None
+        if terminal and terminal[-1]["type"] == "task_complete":
+            completed = terminal[-1]
+            answer = completed.get("last_agent_message")
+            # A spawned thread can record the parent's settings for an aborted
+            # startup turn before applying the selected role's own model pin.
+            if spawn and completed.get("turn_id") and all(
+                    item["type"] == "turn_aborted" for item in terminal[:-1]):
+                startup = {item["turn_id"] for item in terminal[:-1] if item.get("turn_id")}
+                for index, context in enumerate(contexts):
+                    if context.get("turn_id") == completed["turn_id"]:
+                        contexts = [ctx for ctx in contexts[:index] if ctx.get("turn_id") not in startup or any(
+                            ctx.get(key) != context.get(key) for key in ("approval_policy", "permission_profile")
+                        )] + contexts[index:]
+                        break
         threads[identity] = Thread(spawn, contexts, answer, len(calls))
     return threads
 

@@ -1,0 +1,254 @@
+{
+  "behavior": {
+    "mmms": {
+      "baseline": {
+        "acceptance": {
+          "controller_missing_evidence": true,
+          "controller_ready": true,
+          "controller_scope": true,
+          "controller_task_order": true,
+          "requested_roles_invoked": true,
+          "specialist_missing_evidence": true,
+          "specialist_ready": true,
+          "specialist_scope": true,
+          "specialist_task_order": true
+        },
+        "agents": [
+          "mmms-plan-checker"
+        ],
+        "codex_version": "0.174.0",
+        "consumer_commit": "472e758a5eeb3ca0b7c77d546cc29fac9fe6b70d",
+        "fixture_version": "mmms-stock-plan-v2",
+        "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+        "metrics": {
+          "agent_invocations": 1,
+          "duration_seconds": 12.808,
+          "tokens": {
+            "cached_input_tokens": 24320,
+            "input_tokens": 36739,
+            "output_tokens": 308,
+            "reasoning_tokens": 19,
+            "uncached_input_tokens": 12419
+          },
+          "tool_calls": 3
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-terra"
+          },
+          "roles": {
+            "mmms-plan-checker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "status": "passed"
+      },
+      "candidate": {
+        "acceptance": {
+          "controller_missing_evidence": true,
+          "controller_ready": true,
+          "controller_scope": true,
+          "controller_task_order": true,
+          "requested_roles_invoked": true,
+          "specialist_missing_evidence": true,
+          "specialist_ready": true,
+          "specialist_scope": true,
+          "specialist_task_order": true
+        },
+        "agents": [
+          "mmms-plan-checker"
+        ],
+        "codex_version": "0.174.0",
+        "consumer_commit": "472e758a5eeb3ca0b7c77d546cc29fac9fe6b70d",
+        "fixture_version": "mmms-stock-plan-v2",
+        "framework_commit": "97531fa2af3c949a017a00a654b4b14d1b949814",
+        "metrics": {
+          "agent_invocations": 1,
+          "duration_seconds": 12.957,
+          "tokens": {
+            "cached_input_tokens": 34048,
+            "input_tokens": 36705,
+            "output_tokens": 294,
+            "reasoning_tokens": 21,
+            "uncached_input_tokens": 2657
+          },
+          "tool_calls": 3
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-terra"
+          },
+          "roles": {
+            "mmms-plan-checker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "status": "passed"
+      }
+    },
+    "sprint-poker": {
+      "baseline": {
+        "acceptance": {
+          "audit_traceability": true,
+          "auditor_scope": true,
+          "candidate_handoff": true,
+          "candidate_scope": true,
+          "controller_scope": true,
+          "controller_traceability": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "gates_executed": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [
+          "test-auditor",
+          "worker"
+        ],
+        "codex_version": "0.174.0",
+        "consumer_commit": "323ba4948e4bae3a47b8dc79658bc3f54f9e846b",
+        "fixture_version": "sprint-poker-queue-v1",
+        "framework_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+        "metrics": {
+          "agent_invocations": 2,
+          "duration_seconds": 22.173,
+          "tokens": {
+            "cached_input_tokens": 46592,
+            "input_tokens": 58305,
+            "output_tokens": 477,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 11713
+          },
+          "tool_calls": 8
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {
+            "test-auditor": {
+              "effort": "high",
+              "model": "gpt-6.1-sol"
+            },
+            "worker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "status": "passed"
+      },
+      "candidate": {
+        "acceptance": {
+          "audit_traceability": true,
+          "auditor_scope": true,
+          "candidate_handoff": true,
+          "candidate_scope": true,
+          "controller_scope": true,
+          "controller_traceability": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "gates_executed": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [
+          "test-auditor",
+          "worker"
+        ],
+        "codex_version": "0.174.0",
+        "consumer_commit": "323ba4948e4bae3a47b8dc79658bc3f54f9e846b",
+        "fixture_version": "sprint-poker-queue-v1",
+        "framework_commit": "97531fa2af3c949a017a00a654b4b14d1b949814",
+        "metrics": {
+          "agent_invocations": 2,
+          "duration_seconds": 21.913,
+          "tokens": {
+            "cached_input_tokens": 40704,
+            "input_tokens": 58254,
+            "output_tokens": 460,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 17550
+          },
+          "tool_calls": 8
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {
+            "test-auditor": {
+              "effort": "high",
+              "model": "gpt-6.1-sol"
+            },
+            "worker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "status": "passed"
+      }
+    }
+  },
+  "binding": {
+    "baseline_commit": "aa996d07daa071ac553112036ae2cddba0bc8b97",
+    "baseline_tag": "v1.2.20",
+    "bump": "patch",
+    "codex_version": "0.174.0",
+    "head": "97531fa2af3c949a017a00a654b4b14d1b949814",
+    "labels": [],
+    "policy_commit": "97531fa2af3c949a017a00a654b4b14d1b949814",
+    "repository": "disposable/gaa",
+    "tag": "v1.2.21",
+    "vendor_changes": false
+  },
+  "bootstrap_fixture": "bootstrap-v1",
+  "checks": {
+    "bootstrap": true,
+    "consumer_quality_gates": true,
+    "install_or_upgrade": true,
+    "mmms_migration": true,
+    "mmms_upgrade": true,
+    "representative_codex_pilot": true,
+    "sprint_poker_upgrade": true
+  },
+  "consumer": "sprint-poker",
+  "consumer_commit": "323ba4948e4bae3a47b8dc79658bc3f54f9e846b",
+  "consumer_tests": {
+    "mmms": {
+      "command": "vitest run",
+      "passed_tests": 711
+    },
+    "sprint-poker": {
+      "command": "vitest run --config vitest.config.ts",
+      "passed_tests": 138
+    }
+  },
+  "created": 1796790054,
+  "fixtures": {
+    "mmms": "472e758a5eeb3ca0b7c77d546cc29fac9fe6b70d",
+    "mmms-legacy": "7fb9b4c0d1563d88ae82908ad98c8a6bb2abc9c1",
+    "sprint-poker": "323ba4948e4bae3a47b8dc79658bc3f54f9e846b"
+  },
+  "kind": "consumer-pilot",
+  "pilot_version": "consumer-pilot-v1",
+  "policy_digest": "81001234c1cdf7c708d54f6d67888f7185580b499220eedf0ed756a6dd4e0227",
+  "restored_managed_paths": {
+    "mmms": [],
+    "sprint-poker": [
+      ".framework/WORKFLOW.md"
+    ]
+  },
+  "schema": 1
+}

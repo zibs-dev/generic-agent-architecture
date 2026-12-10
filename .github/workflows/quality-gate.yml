@@ -126,6 +126,7 @@ jobs:
               ' sh "$suite" > "$RUNNER_TEMP/gaa-$suite.log" 2>&1 ||
               ! grep -Fxq GAA_DETERMINISTIC_COMPLETE "$RUNNER_TEMP/gaa-$suite.log"; then
               echo "$suite deterministic tests failed"
+              cat "$RUNNER_TEMP/gaa-$suite.log"
               result=1
             else
               echo "$suite deterministic tests passed"

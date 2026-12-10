@@ -19,7 +19,7 @@ SEMVER = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 PILOT_CHECKS = {"install_or_upgrade", "consumer_quality_gates", "representative_codex_pilot"}
 CONTROL_PATHS = (".github/workflows/ci.yml", ".github/workflows/quality-gate.yml",
                  ".github/workflows/release.yml", "scripts/quality_gate.py",
-                 "scripts/release_gate.py", "scripts/evaluation")
+                 "scripts/release_gate.py", "scripts/consumer_pilot.py", "scripts/evaluation")
 
 
 def version(tag):
@@ -91,8 +91,9 @@ def accumulated_labels(repo, baseline, head):
 
 
 def policy_digest():
-    return hashlib.sha256((gate.policy_digest() + hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
-                          .encode()).hexdigest()
+    files = [Path(__file__), Path(__file__).with_name("consumer_pilot.py")]
+    return hashlib.sha256((gate.policy_digest() + gate.revisions.digest_files(
+        {path.name: path.read_bytes() for path in files})).encode()).hexdigest()
 
 
 def require_matching_policy(policy_commit, head):
@@ -169,9 +170,16 @@ def validate_pilot(value, context, now):
         raise gate.GateError("mandatory consumer pilot checks are missing or failed")
     if context.get("vendor_changes") and checks.get("optional_vendor_provenance") is not True:
         raise gate.GateError("independent optional vendor provenance verification is missing")
-    if not re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+",
-                        value.get("evidence_url", "")):
-        raise gate.GateError("consumer pilot must link to its verification run")
+    scripts_path = str(Path(__file__).resolve().parent)
+    added_scripts_path = scripts_path not in sys.path
+    if added_scripts_path:
+        sys.path.insert(0, scripts_path)
+    try:
+        from consumer_pilot import validate_details
+    finally:
+        if added_scripts_path:
+            sys.path.remove(scripts_path)
+    validate_details(value, context)
 
 
 def reuse_comparison(path, key, context, plan, policy, now):
@@ -256,7 +264,10 @@ def authorize(context, plan, changes, qualification, pilot, deterministic, now):
              f'- Categories {", ".join(plan.categories)}.\n'
              f'- Candidate and protected GitHub Actions deterministic suites passed.\n'
              f'- {behavioral}\n'
-             f'- Sprint Poker pilot passed at {pilot["consumer_commit"]}. {pilot["evidence_url"]}\n')
+             f'- Sprint Poker pilot passed at {pilot["fixtures"]["sprint-poker"]}.\n'
+             f'- MMMS upgrade and migration passed at {pilot["fixtures"]["mmms"]} and '
+             f'{pilot["fixtures"]["mmms-legacy"]}.\n'
+             f'- Fresh application bootstrap passed using {pilot["bootstrap_fixture"]}.\n')
     if context.get("vendor_changes"):
         notes += "- Optional vendor provenance review passed.\n"
     expires_at = min(qualification["created"], pilot["created"]) + gate.MAX_AGE
