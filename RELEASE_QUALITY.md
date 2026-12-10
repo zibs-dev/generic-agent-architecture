@@ -6,10 +6,24 @@ Every PR requires deterministic framework validation. Classification applies the
 
 | Category | Additional evidence |
 |---|---|
-| Behavioral | Run the affected agent evaluations and compare against an immutable baseline. Require passing mandatory checks and evidence for the declared improvement. |
-| Efficiency | Compare measured metrics against the baseline. Require the declared improvement and preserve mandatory quality checks. |
+| Behavioral | Run the affected agent evaluations and compare against an immutable baseline. Require passing mandatory checks and no quality regression. Require a measured quality gain when that is an explicit objective. |
+| Efficiency | Compare measured metrics against the baseline. Require a measured reduction in each declared metric and preserve quality. |
 | Framework | Exercise migration and compatibility coverage when installation, upgrade, reconciliation, or managed integration paths change. |
 | Documentation | Validate the change with the deterministic framework checks. Purely non-behavioral documentation requires no Codex evaluation. |
+
+### Evaluation objectives and acceptance
+
+| Objective | Requirement |
+|---|---|
+| `non_regression` (default) | Every mandatory candidate assertion passes and no scored quality dimension declines. Equal quality scores are sufficient. |
+| `quality_improvement` | Meet the non-regression requirements and improve each explicitly targeted quality metric by at least one percentage point. |
+| `efficiency_improvement` | Meet the non-regression requirements and reduce each explicitly targeted efficiency metric by at least 1%. The existing 15% guard still applies to unjustified increases in other guarded metrics. |
+
+A maintainer records positive objectives with `gaa:quality-improvement` for aggregate quality, `gaa:quality-improvement:<metric>` for a quality dimension, or `gaa:efficiency:<metric>` for a named efficiency metric. Qualification enforces every target when labels are combined. Reviewers verify the labels against the declared intent before merging and retain them through release. For mixed objectives, efficiency uses quality-passing pairs, with metric evidence on every eligible pair and at least one eligible pair per fixture. A missing target measurement blocks an explicitly required objective.
+
+Every change needs its own acceptance criteria and observed evidence. Reviewers check those in the PR along with the applicable automated gates. Use focused tests or a reproducible check for the changed behavior, migration or compatibility results for installation changes, and accuracy checks for documentation. Framework, compatibility and maintenance work can qualify through that evidence and any applicable non-regression comparison.
+
+A comparison with identical evaluated files and model configuration uses one fresh, independently graded observation per required slot for non-regression. Both projections share that observation. The report retains the candidate run and provides no paired efficiency claim. Changes outside the evaluated projection still use their own acceptance evidence. An explicit improvement objective requires distinguishable projections and a measured result.
 
 Trusted CI verifies signed evidence submitted by the local ChatGPT-backed evaluator. It binds evidence to the exact PR head and base, pinned baseline, policy, runtime and model configuration. Missing, stale, incompatible or insufficient evidence blocks the applicable gate. Review the [configuration and qualification workflow](docs/CI_QUALITY_GATES.md).
 
@@ -36,4 +50,4 @@ Revisit comparative efficiency claims when an automated runner can launch fresh 
 
 ## Automated stable release qualification
 
-The [stable release workflow](docs/RELEASING.md) requires exact-candidate evidence for mandatory gates, supported consumer compatibility and the intended improvement over the latest approved stable release. It verifies the version and changelog, uses the combined requirements for accumulated changes, and requires signed consumer pilot evidence before creating an immutable tag. Missing or failing evidence blocks publication. The consumer pilot requires bootstrap, Sprint Poker upgrades and MMMS migration and upgrades, consumer unit tests, and matched live Codex evaluations.
+The [stable release workflow](docs/RELEASING.md) requires exact-candidate evidence for mandatory gates, supported consumer compatibility and any explicitly targeted improvement over the latest approved stable release. It verifies the version and changelog, uses the combined requirements for accumulated changes, and requires signed consumer pilot evidence before creating an immutable tag. Missing or failing evidence blocks publication. The pilot producer is planned in Slice 008.

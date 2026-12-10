@@ -10,7 +10,7 @@ Open your PR against `main` as usual. Keep it up to date with `main`, and use on
 | Deterministic tests failed | Fix the issue and push again. GitHub reruns the checks. |
 | Missing signed evaluation evidence | Run the local qualification command below. |
 
-Framework-only and non-behavioral documentation PRs need no local command. Behavioral or efficiency PRs need signed evidence. Changes to agent-facing docs count as behavioral. If your PR aims to reduce token use, context, or delegation overhead, add the `gaa:efficiency` label.
+Framework-only and non-behavioral documentation PRs need no local command. Behavioral or efficiency PRs need signed evidence. Changes to agent-facing docs count as behavioral. In the PR description, state what the change must achieve and how you verified it.
 
 ### Run local qualification
 
@@ -33,11 +33,17 @@ python3 scripts/quality_gate.py qualify \
   --signing-key ~/.ssh/gaa-evidence --submit
 ```
 
-- **Behavioral change:** The default is `--improve quality`.
-- **Efficiency change:** Add a named metric, such as `--improve uncached_input_tokens`. Mandatory quality checks still have to pass.
-- **Intentional model change:** Add `--allow-model-changes` when evaluating eligible agent or template model settings.
+Most behavioral PRs can run the command as shown. It checks that quality stays at least as good as the baseline.
+
+- If improving agent quality is a goal, a maintainer adds `gaa:quality-improvement` for overall quality or a label such as `gaa:quality-improvement:reliability`.
+- If improving efficiency is a goal, a maintainer adds a label naming the metric, such as `gaa:efficiency:uncached_input_tokens`. Add one label per intended metric. Replace any existing bare `gaa:efficiency` label with the named form.
+- If the PR intentionally changes an eligible model setting, add `--allow-model-changes`.
+
+The command reads objectives and metrics from the current labels. The maintainer verifies the labels against the PR intent before merging and keeps them on the merged PR for release qualification.
 
 The command writes a local report and submits signed evidence only if qualification passes. GitHub then rechecks the PR. Run it again if you push a new commit that requires live evidence. If the status is older than 24 hours or the trusted configuration changed, rerun **Trusted PR quality gate** from `main` before merging. If the gate rejects expired evidence, qualify again.
+
+The trusted PR gate uses the policy on the PR base. To roll out this objective policy while the current base still requires a quality gain, land the reviewed evaluator and gate code with its deterministic tests in a framework-only PR. Include the agent-facing policy documents with the dependent PR after updating it from `main`. Run local qualification against that new base.
 
 If the current fixtures cannot demonstrate your intended improvement, the gate stays blocked. Ask a maintainer to review a fixture or policy change that covers it. See the [category requirements](../RELEASE_QUALITY.md#pr-quality-gates).
 
