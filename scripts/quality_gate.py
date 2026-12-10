@@ -274,8 +274,13 @@ def validate_report(report, context, plan, args):
         fixture = row["fixture"]
         order = ["baseline", "candidate"] if (index // policy.repetitions + row["repeat"]) % 2 else [
             "candidate", "baseline"]
-        if row["live_order"] != order or row["planned_order"] != order:
+        live_order = row.get("live_order")
+        if (row.get("planned_order") != order or not isinstance(live_order, list)
+                or live_order != order[:len(live_order)]):
             raise GateError("comparison runs are missing or out of order")
+        if (any(row.get(side) is None for side in live_order)
+                or any(row.get(side) is not None for side in order[len(live_order):])):
+            raise GateError("comparison run evidence does not match the execution order")
         row["evidence"] = {
             side: compare.evidence_state(row[side], fixture, snapshot, args.codex_version)
             for side, snapshot in (("baseline", baseline), ("candidate", candidate))
