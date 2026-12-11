@@ -4,6 +4,6 @@ GAA gives engineering teams working in Codex a reusable, versioned agent workflo
 
 - Support initialization, adoption of supported projects, deliberate upgrades, integrity checks and rollback to compatible releases. The [usage guide](../README.md) and [migration guide](../MIGRATION.md) define the supported paths.
 - Provide reusable roles and skills with explicit authority, a bounded slice lifecycle and independent verification where project gates require it. Consumers own domain requirements, stack, role selection and local gates.
-- Qualify stable releases against the [release policy](../RELEASE_QUALITY.md).
+- Automatically publish versioned releases after the [deterministic checks](../RELEASE_QUALITY.md) pass.
 
 Application implementation, domain rules and deployment remain with the consuming project.

@@ -2,6 +2,8 @@
 
 ## Normal upgrade
 
+GAA publishes stable tags from version bumps on `main`. The installed launcher reads those Git tags. Project-owned CI and application quality gates still govern upgrades.
+
 ```sh
 python3 .framework/framework.py update --version latest
 ```
@@ -14,7 +16,7 @@ If `check` reports managed-file drift, review the diff and restore the listed fi
 
 Run `python3 scripts/framework.py update --project ../mingming-management-system --version v1.2.7` once from the new trusted GAA checkout. The v1.2.6 launcher cannot reconcile the project-owned engineering skill. The new launcher backs up the known policy passages and stops before writing on a conflict. Later compatible updates use the installed launcher.
 
-For v1.2.8, run `python3 scripts/framework.py update --project ../mingming-management-system --version v1.2.8` once from the trusted v1.2.8 checkout. The v1.2.7 launcher cannot reconcile project role files. The new `check` reports deviations from MMMS's declared role configuration separately from managed-file integrity. Runtime enforcement still requires live evidence.
+For v1.2.8, run `python3 scripts/framework.py update --project ../mingming-management-system --version v1.2.8` once from the trusted v1.2.8 checkout. The v1.2.7 launcher cannot reconcile project role files. The new `check` reports deviations from MMMS's declared role configuration separately from managed-file integrity. Inspect runtime behavior in a fresh Codex session when auditing enforcement.
 
 ### Sprint Poker routing reconciliation in v1.2.3
 

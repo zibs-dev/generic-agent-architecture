@@ -1,6 +1,6 @@
 # Development plan
 
-Execute in the order below. Use the shared lifecycle and select one bounded slice at a time. See [progress](PROGRESS.md) for execution status.
+Use the shared lifecycle and select one bounded slice at a time. Slice 012 supersedes the qualification requirements introduced in Slices 006–008. See [progress](PROGRESS.md) for verified outcomes.
 
 | Slice | Acceptance |
 |---|---|
@@ -14,4 +14,5 @@ Execute in the order below. Use the shared lifecycle and select one bounded slic
 | 008 — Consumer compatibility and pilot validation | Validate supported consumer paths and the required pilot scenarios, and feed the results into objective-aware qualification. |
 | 009 -	Optional self-hosted evaluation runner | - |
 | 010 — Token usage investigation and optimisation | Investigate context overhead and unnecessary token use. Benchmark individual agents and orchestration. Improve context selection, documentation loading and delegation efficiency. Demonstrate measurable improvements while preserving quality. |
-| 011 — Continuous model lifecycle management | Detect unsupported and retired models, monitor available improvements and evaluate alternative assignments against existing baselines. Optimise routing for quality, reliability and efficiency. Introduce model changes through qualified GAA releases. |
+| 011 — Continuous model lifecycle management | Detect unsupported and retired models, monitor available improvements and evaluate alternative assignments against existing baselines. Optimise routing for quality, reliability and efficiency. Introduce model changes through standard GAA releases. |
+| 012 — GAA simplification and developer experience | Require one deterministic CI result. Publish version bumps automatically. Preserve optional local evaluation and tested consumer compatibility. |

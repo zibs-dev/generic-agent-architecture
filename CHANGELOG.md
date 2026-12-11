@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Require one deterministic CI check and publish version bumps from main automatically. Keep local Codex evaluation optional.
+
 ## 1.3.0
 
 - Build the protected end-to-end release process: deterministic framework gates, signed exact-candidate qualification, paired consumer pilots, create-only immutable tags, and retained verification evidence.

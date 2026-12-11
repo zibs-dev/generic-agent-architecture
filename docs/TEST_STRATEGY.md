@@ -1,12 +1,12 @@
 # Test and evaluation strategy
 
-Run `python3 -m unittest discover -s tests -v` from the framework root. Framework CI runs the suite on Linux and macOS with Python 3.11. Add focused regression cases for installer changes. For documentation changes, verify links, scope and consistency with the shared lifecycle.
+Run `python3 -m unittest discover -s tests -v` from the framework root. The [required CI check](../RELEASE_QUALITY.md) uses Python 3.11 on Linux and macOS. Add focused regression cases for installer changes. For documentation changes, verify links, scope and consistency with the shared lifecycle.
 
-Use disposable consumer fixtures for installer compatibility and fresh Codex sessions for observed agent behavior. Follow the [release quality gate](../RELEASE_QUALITY.md) for paired tasks, scoring, pilot validation and the release evidence record. Installer results and observed Codex behavior answer different acceptance questions.
+Installer regressions exercise disposable MMMS and Sprint Poker fixtures and verify preservation of project-owned files and gates. Release regressions use disposable Git repositories and a simulated GitHub release store.
 
 For adoption changes, exercise first install, a standard compatible update, rollback and a conflicting source for each affected profile. Check project-owned files and recovery backups against their starting snapshots. For MMMS, also verify the migration against disposable tracked copies of the legacy and already-integrated project.
 
-The [development plan](DEVELOPMENT_PLAN.md) sequences automation of the runner, scenario suite, comparison, CI gates and release qualification.
+The commands below are optional development tools. They use the existing ChatGPT CLI login and require no separate API billing.
 
 ## Local Codex smoke evaluation
 
@@ -58,8 +58,4 @@ By default all eight cases run twice with alternating baseline/candidate order p
 
 The JSON report retains every attempt and observed coverage. The text summary goes to stderr. Exit codes are **0** for pass, **1** for fail and **2** for insufficient evidence. Mandatory candidate failures override scores. Unsupported runtime, incomplete evidence and a missing primary efficiency metric prevent a pass. Optional metrics show paired coverage, and efficiency summaries use pairs where both runs passed the quality gates. Dimension scores reflect only the selected fixtures and their observed assertions. Reliability scores track runs with a valid grade or an observed critical failure. Slots with missing evidence remain visible and block a pass.
 
-Opt into baseline reuse with `--cache-dir` pointing to a private, trusted directory outside the evaluated workspaces. Reuse requires matching release commit, runtime payload, CLI executable and version, environment, model configuration, login identity, evaluator sources and policy. Entries expire after 24 hours. Every candidate run is fresh. For PR and release qualification, objective labels and trusted policy determine the required metrics. Signed evidence can be reused only under matching policy, identity, runtime and expiry checks.
-
-## Hosted PR gates
-
-GitHub Actions runs deterministic validation and independently verifies signed comparisons for applicable changes. Read the [release policy](../RELEASE_QUALITY.md#pr-quality-gates) for category requirements and the [GitHub setup and contributor workflow](CI_QUALITY_GATES.md) for the signed submission command.
+Opt into baseline reuse with `--cache-dir` pointing to a private, trusted directory outside the evaluated workspaces. Reuse requires matching release commit, runtime payload, CLI executable and version, environment, model configuration, login identity, evaluator sources and policy. Entries expire after 24 hours. Every candidate run is fresh.
