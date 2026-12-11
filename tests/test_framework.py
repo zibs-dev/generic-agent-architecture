@@ -547,10 +547,19 @@ class FrameworkTests(unittest.TestCase):
 
     def test_optional_vendor(self):
         app=self.base/'ui'; self.call(app,'init',*self.install_args(),'--with-impeccable')
-        skill=app/'.agents/skills/impeccable/SKILL.md'; self.assertTrue(skill.exists())
-        self.assertTrue((skill.parent/'LICENSE').exists()); self.call(app,'check',installed=True)
+        vendor = app / '.agents/skills/impeccable'
+        installation = json.loads((vendor / 'INSTALLATION.json').read_text())
+        self.assertRegex(installation['commit'], r'^[0-9a-f]{40}$')
+        self.assertEqual(installation['source_path'], vendor.relative_to(app).as_posix())
+        self.assertTrue(installation['local_modifications'])
+        records = {name: (vendor / name).read_bytes()
+                   for name in ('SKILL.md', 'LICENSE', 'NOTICE.md', 'INSTALLATION.json')}
+        self.assertTrue(all(records.values()))
+        self.call(app, 'check', installed=True)
         self.call(app,'update','--version','latest',installed=True)
-        self.assertTrue(skill.exists()); self.call(app,'check',installed=True)
+        for name, content in records.items():
+            self.assertEqual((vendor / name).read_bytes(), content)
+        self.call(app, 'check', installed=True)
 
     def test_symlink_rejected(self):
         app=self.base/'symlink'; app.mkdir(); (app/'AGENTS.md').write_text('project')

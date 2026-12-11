@@ -4,9 +4,9 @@ Versioned, project-aware engineering agents for Codex. One shared agent pool, on
 
 See the [GAA project documentation](docs/STRUCTURE.md) for requirements, architecture, verification and the development roadmap.
 
-## 1. Publish or release this framework
+## 1. Get the framework
 
-Requires Git and Python 3.11+. Prepare the candidate through the [release quality gate](RELEASE_QUALITY.md) and follow the [stable release workflow](docs/RELEASING.md). Keep a trusted local clone, and use your normal credentials for private Git access.
+Use Git, Python 3.11+ and a trusted local framework clone. Use your normal Git credentials for private repository access.
 
 ## 2. New application (initialize → define → build)
 
@@ -47,11 +47,11 @@ python3 .framework/framework.py update --version latest
 
 To fetch a tag from a trusted local checkout for one operation, add `--source /path/to/gaa`. The lock keeps its existing repository. To also set or repair the repository recorded in the lock, pass `--repo <YOUR_FRAMEWORK_GIT_URL>`. Use the current trusted framework launcher for this option if the installed launcher predates it.
 
-Or specify a stable tag (`--version v1.2.15`). `latest` refuses implicit major-version changes. Publish stable tags only after the central quality gate. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
+Or specify a stable tag (`--version v1.2.15`). `latest` refuses implicit major-version changes. `--dry-run` is optional; `check` reruns validation. A successful update checks the release, agents, skills, project integration and installed hashes. Local drift, duplicate roles, unknown collisions and invalid releases fail closed. The previous lock remains on ordinary write failures. The project owns its instructions, configuration and domain rules. Restart Codex to activate. No automatic commit, push or deployment. Roll back using an earlier compatible tag; one-time adoption edits are project-owned and are not reversed by a dependency rollback. For v1.0.0 projects use the current trusted framework checkout once (see MIGRATION.md).
 
 ## 5. Improve and release the framework
 
-Edit `payload/` (shared source), `templates/` (new-project defaults), `scripts/` (installer) or optional pinned vendor bundle. Update `VERSION` and `CHANGELOG.md`, merge the candidate through the PR gate, and follow the [stable release workflow](docs/RELEASING.md). Patch = compatible fixes; minor = compatible capabilities; major = breaking process/schema changes. Never reuse a release tag. Document any project migration. Existing projects update deliberately; templates are seeded only at init, never overwritten by dependency bumps. If a future installer schema breaks compatibility, release instructions must explain how to use the new trusted checkout to migrate.
+Open a PR and wait for **GAA CI**. Include a `VERSION` bump and matching changelog entry when you want the merge to release automatically. See the [release policy](RELEASE_QUALITY.md) and [GitHub configuration](docs/RELEASING.md#one-time-github-configuration). Existing projects upgrade deliberately. Templates are seeded at initialization.
 
 ## Ownership
 
@@ -67,9 +67,9 @@ Source lives in `payload/`; runtime files are copied to Codex discovery paths. R
 
 Projects can opt into instruction drift advisories with `.codex/gaa-role-contract.json`. Map each selected role file stem to the lowercase SHA-256 of its parsed `developer_instructions` value encoded as UTF-8. Update those hashes when the project approves instruction changes. The file is project-owned. `check` reports missing roles or mismatches as advisories alongside managed-file integrity. With `check --strict-project-contract`, missing or empty instruction hashes and any detected role drift cause a nonzero exit. If GAA supplies a declared role set for the project, the hash keys must match that set exactly. Effective sandbox enforcement requires separate runtime evidence.
 
-## Codex smoke checks (central release and pilot, not each project update)
+## Optional Codex evaluations
 
-In a fresh trusted session, ask Codex to list discovered roles, then spawn `explorer` and `plan-checker` on a small read-only task. Check role/model/effort, bounded handoff and no edits. For a UI project, verify the skill and approved design checks are available. Review an actual slice before wider rollout; passing installer tests is not proof of agent quality. Explicitly report unavailable models/permissions rather than silently substituting. See [official custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+Run a versioned smoke scenario or compare model and workflow behavior locally using your ChatGPT subscription. [Evaluation commands](docs/TEST_STRATEGY.md#local-codex-smoke-evaluation)
 
 ## Post-upgrade review prompt
 

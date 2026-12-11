@@ -1,6 +1,6 @@
 # Framework maintenance
 
-This repo owns reusable agent definitions, skills, workflow, templates and installer; application requirements belong in consuming projects. Follow payload/.framework/WORKFLOW.md and keep changes narrow. Keep agent instructions concise and role boundaries explicit. Validate with `python3 -m unittest discover -s tests -v`; add regression tests for installer changes and follow RELEASE_QUALITY.md and exercise representative agent behavior in Codex before publishing a stable tag. Update VERSION and CHANGELOG for releases; never move published tags. Do not commit, push or publish without explicit authorization. Preserve third-party license/provenance.
+This repo owns reusable agent definitions, skills, workflow, templates and installer; application requirements belong in consuming projects. Follow payload/.framework/WORKFLOW.md and keep changes narrow. Keep agent instructions concise and role boundaries explicit. Validate with `python3 -m unittest discover -s tests -v` and add regression tests for installer changes. Follow [release quality](RELEASE_QUALITY.md) for CI and automated releases. Update `VERSION` and `CHANGELOG.md` together for a release. Do not commit, push or publish without explicit authorization. Preserve third-party license/provenance.
 
 ## Project lifecycle
 
