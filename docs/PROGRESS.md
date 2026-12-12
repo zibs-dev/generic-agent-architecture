@@ -1,5 +1,27 @@
 # Project progress
 
+## Slice 010 — Token usage investigation and optimisation
+
+The optional benchmark opened 26 fresh sessions across three workloads on macOS with Codex CLI 0.174.0 and local ChatGPT authentication. All acceptance assertions passed. The baseline was `bf0dfea135afaf020b26063f5e9f3e4c61abeed6`. Both final batches used the same working-tree projection. The controller used GPT-6.1 Sol at medium effort except for the low-effort diagnostic. Worker and auditor pins were held fixed. [Ordered runs, projection hashes, full metrics and child usage](evidence/010-token-benchmark.json)
+
+| Final matched workload | Runs | Input | Cached input | Uncached input | Output | Reasoning | Seconds | Tool calls | Child agents | Acceptance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Native lookup | 2 | 10,036 | 5,696 | 4,340 | 6 | 0 | 5.93 | 0 | 0 | Pass |
+| GAA lookup before | 2 | 11,414 | 6,144 | 5,270 | 6 | 0 | 7.84 | 0 | 0 | Pass |
+| GAA lookup after | 2 | 11,365.5 | 3,072 | 8,293.5 | 6 | 0 | 6.50 | 0 | 0 | Pass |
+| Single agent before | 2 | 11,503.5 | 4,608 | 6,895.5 | 31 | 5 | 5.23 | 0 | 0 | Pass |
+| Single agent after | 2 | 11,441 | 6,144 | 5,297 | 25 | 0 | 4.78 | 0 | 0 | Pass |
+| Single agent, low effort | 1 | 11,508 | 0 | 11,508 | 42 | 15 | 4.67 | 0 | 0 | Pass |
+| Audited slice before | 1 | 60,077 | 56,704 | 3,373 | 413 | 0 | 24.09 | 8 | 2 | Pass |
+| Audited slice after | 1 | 59,967 | 38,400 | 21,567 | 485 | 0 | 22.70 | 8 | 2 | Pass |
+
+Token columns show mean controller usage for repeated runs. Tool calls cover the observed threads. Time is the exec turn wall time, excluding preflight and grading. Native Codex used the same evaluator settings and prompt without GAA files. GAA added 1,378 mean input tokens to that lookup before optimisation. The final candidate used 45–52 fewer input tokens in matched lookups and 59–66 fewer in single-agent implementations. In the audited slice, controller input fell by 110, worker input by 24 and auditor input by 16. The audited candidate used 18,194 more uncached controller tokens and produced 72 more controller output tokens. The single audited pair cannot establish a typical latency or total usage improvement.
+
+- **Context and scope.** The 17 role files repeated a 515-byte preamble and asked children to read routing despite forbidding further delegation. Removed that read and shortened shared instructions while keeping stop, scope, reporting and authority safeguards. Total role instruction text fell from 13,112 to 10,647 bytes. The new-project `AGENTS.md` seed fell from 1,356 to 990 bytes by pointing to the canonical map and shared workflow. The workflow directs the controller to avoid an extra handoff on bounded work when no gate requires one, and to link only relevant references and existing evidence. Existing project authorities and gates are preserved.
+- **Other context sources.** The installed projection contains unchanged descriptions for 17 roles and metadata for five skills. The skill files total 2,567 bytes, and the sample MMMS and Sprint Poker authority files are 8,214 and 6,350 bytes respectively. These are source sizes. The inline fixtures bypass on-demand documentation reads and keep tool settings fixed across each comparison, so the benchmark cannot assign the native overhead to individual tool schemas or quantify document-reading savings.
+- **Caching and routing.** Fresh sessions showed 0 to 94% controller input cache reuse across workloads. The role-only trial was approximately flat on raw input and varied with cache warmth. The two low-effort observations both passed, with 0 and 15 reasoning tokens at 21.88 and 4.67 seconds. Medium observations also reached zero reasoning tokens. Direct work used no tools or children, while each audited run used eight tool calls and two child agents. This is the observed cost of the different workload and verification topology. It does not justify removing independent review or changing pins.
+- **Verification and follow-up.** `python3 -m unittest discover -s tests -v` and the Python 3.11 CI runner each passed 58 tests, including consumer migrations and rollback. Independent review confirmed project-owned authority, specialist instructions, models and gates are preserved. An initial command used an incorrect baseline SHA and made no live calls. The benchmark was rerun with the verified SHA. Remaining work includes measuring document reads and tool schema contribution in a representative consumer workspace, repeating matched runs across cache conditions, and broader routing experiments in Slice 011.
+
 ## Slice 012 — GAA simplification and developer experience
 
 - One required **GAA CI** result gates merges. The matrix and verdict were exercised locally using the workflow's shell commands. Successful test runs passed without Codex. Failing, skipped, missing and prematurely terminated suites, an incorrect SHA, and failed or skipped matrix results blocked validation. Parsed the workflow YAML and validated the Bash steps.

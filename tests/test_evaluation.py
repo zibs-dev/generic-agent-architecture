@@ -1,6 +1,7 @@
 """Regression coverage for the local Codex evaluation harness."""
 
 import contextlib
+from dataclasses import replace
 import io
 import json
 import os
@@ -11,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/evaluation"))
+import benchmark
 import run as runner
 sys.path.pop(0)
 
@@ -26,6 +28,75 @@ def exec_result(usage=None, answer="reporting"):
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_rollout_usage_uses_last_cumulative_totals(self):
+        events = [
+            {"type": "event_msg", "payload": {"type": "token_count", "info": {"total_token_usage": {
+                "input_tokens": total, "cached_input_tokens": 10, "output_tokens": 8,
+                "reasoning_output_tokens": 4,
+            }}}}
+            for total in (20, 35)
+        ]
+        events.append({"type": "event_msg", "payload": {"type": "token_count", "info": None}})
+        self.assertEqual(runner.rollout_usage(events), {
+            "input_tokens": 35, "cached_input_tokens": 10, "uncached_input_tokens": 25,
+            "output_tokens": 8, "reasoning_tokens": 4,
+        })
+        self.assertIsNone(runner.rollout_usage(events[-1:]))
+        events[-1]["payload"]["info"] = {"total_token_usage": {"input_tokens": 1, "cached_input_tokens": 2}}
+        self.assertIsNone(runner.rollout_usage(events))
+
+    def test_direct_implementation_exercises_the_vertical_acceptance_engine(self):
+        fixture = benchmark.DirectImplementation()
+        path = benchmark.VerticalSlice.PATH
+        self.assertTrue(all(fixture.grade(json.dumps({
+            "path": path, "rule": {"include": ["open"], "sort": "newest"},
+        }), {}).values()))
+        checks = fixture.grade(json.dumps({
+            "path": path, "rule": {"include": ["open", "settled"], "sort": "oldest"},
+        }), {})
+        self.assertTrue(checks["candidate_scope"])
+        self.assertFalse(checks["gate_exclude_settled"])
+        self.assertFalse(checks["gate_newest_first"])
+        self.assertFalse(any(fixture.grade(json.dumps({"path": "../other", "rule": {}}), {}).values()))
+
+    def test_benchmark_overlay_preserves_authority_and_rejects_unsafe_role_changes(self):
+        source = b'''name = "worker"
+description = "Bounded work"
+developer_instructions = "Follow AGENTS.md."
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+'''
+        role = ".codex/agents/worker.toml"
+        config = runner.configuration("gpt-6.1-sol", "medium")
+        snapshot = benchmark.revisions.Snapshot("a" * 40, "1.0.0", {
+            "AGENTS.md": b"Frozen authority", role: source,
+        }, config, {"worker": config})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            candidate = root / "payload" / role
+            candidate.parent.mkdir(parents=True)
+            changed = source.replace(b"Follow AGENTS.md.", b"Apply AGENTS.md.")
+            candidate.write_bytes(changed)
+            self.assertEqual(benchmark.runtime_overlay(snapshot, root),
+                             replace(snapshot, files={**snapshot.files, role: changed}))
+            template = root / "templates" / "AGENTS.md"
+            template.parent.mkdir()
+            template.write_bytes(b"New project authority")
+            measured = benchmark.runtime_overlay(snapshot, root, template_authority=True)
+            self.assertEqual(measured.files, {**snapshot.files, role: changed, "AGENTS.md": template.read_bytes()})
+            candidate.write_bytes(source.replace(b'"medium"', b'"low"'))
+            with self.assertRaisesRegex(runner.Failure, "undeclared_model_change"):
+                benchmark.runtime_overlay(snapshot, root)
+            candidate.write_bytes(source + b'sandbox_mode = "write"\n')
+            with self.assertRaisesRegex(runner.Failure, "unsafe_runtime_snapshot"):
+                benchmark.runtime_overlay(snapshot, root)
+            candidate.unlink()
+            other = root / "other.toml"
+            other.write_bytes(source)
+            candidate.symlink_to(other)
+            with self.assertRaisesRegex(runner.Failure, "unsafe_runtime_snapshot"):
+                benchmark.runtime_overlay(snapshot, root)
+
     def test_usage_distinguishes_missing_values_from_zero(self):
         _, _, tokens = runner.parse_exec(exec_result({
             "input_tokens": 30, "cached_input_tokens": 20,

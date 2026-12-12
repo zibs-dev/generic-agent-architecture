@@ -18,7 +18,7 @@ python3 scripts/evaluation/run.py --version v1.2.20
 
 Choose the exact local release tag to install. Use `--output /path/to/evidence.json` to create a new report file or take JSON from stdout. Each subprocess has a configurable timeout. The harness allows one evaluation per local user at a time and one child for the smoke fixture. It exits nonzero when required evidence is missing, runtime checks fail, usage is exhausted, or acceptance fails. Codex may refresh the existing CLI login during normal operation.
 
-The report records installed Git provenance, CLI and fixture versions, model and effort settings, runtime preflight, observed agent roles and acceptance. Token totals come from the controller's exec turn and may exclude usage from child turns. Unavailable token fields are null. Tool counts are unique structured calls across observed local threads, and duration measures the evaluated exec turn. CLI trace compatibility is checked at run time.
+The report records installed Git provenance, CLI and fixture versions, model and effort settings, runtime preflight, observed agent roles and acceptance. The controller's exec totals and per-child rollout totals are reported separately. Unavailable totals or fields are null. Tool counts are unique structured calls across observed local threads, and duration measures the evaluated exec turn. CLI trace compatibility is checked at run time.
 
 ## Agent evaluation suite
 
@@ -59,3 +59,17 @@ By default all eight cases run twice with alternating baseline/candidate order p
 The JSON report retains every attempt and observed coverage. The text summary goes to stderr. Exit codes are **0** for pass, **1** for fail and **2** for insufficient evidence. Mandatory candidate failures override scores. Unsupported runtime, incomplete evidence and a missing primary efficiency metric prevent a pass. Optional metrics show paired coverage, and efficiency summaries use pairs where both runs passed the quality gates. Dimension scores reflect only the selected fixtures and their observed assertions. Reliability scores track runs with a valid grade or an observed critical failure. Slots with missing evidence remain visible and block a pass.
 
 Opt into baseline reuse with `--cache-dir` pointing to a private, trusted directory outside the evaluated workspaces. Reuse requires matching release commit, runtime payload, CLI executable and version, environment, model configuration, login identity, evaluator sources and policy. Entries expire after 24 hours. Every candidate run is fresh.
+
+## Context and delegation benchmark
+
+Use the optional benchmark from a trusted checkout. It overlays local edits to shared runtime files already present in the baseline projection. Use a full baseline commit ID and a new output path.
+
+```sh
+python3 scripts/evaluation/benchmark.py \
+  --baseline-commit bf0dfea135afaf020b26063f5e9f3e4c61abeed6 \
+  --output /tmp/gaa-token-benchmark.json
+```
+
+The default 13 runs cover a direct lookup with and without GAA, a single-agent configuration implementation and a worker plus independent auditor slice. Repeat `--fixture` to select workloads. The benchmark keeps project authority and model pins fixed. Use `--template-authority` to test a change to the `AGENTS.md` seed for new projects. One separate baseline run uses low controller effort as a diagnostic. The benchmark opens fresh sessions, alternates the order of repeated comparisons and records runtime projection hashes, cache usage, acceptance and failures. The implementation fixtures ask Codex for configuration data, which the grader applies in a disposable copy before running the same behavior checks.
+
+Interpret results by workload and use passing runs when comparing efficiency. Cache warmth is observed, and fresh sessions may reuse backend prefixes. The read-only fixtures supply the task facts inline, so they measure automatic context and delegation. On-demand documentation reads and application-specific performance need separate measurement.
