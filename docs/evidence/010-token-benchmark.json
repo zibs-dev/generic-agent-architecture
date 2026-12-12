@@ -1,0 +1,1422 @@
+{
+  "collected_on": "2026-12-11",
+  "final_implementation": {
+    "baseline_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+    "description": "Final projection on the independently executed direct implementation profile.",
+    "plan": [
+      {
+        "fixture": "direct-implementation",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "low"
+      }
+    ],
+    "projections": {
+      "baseline": {
+        "files": 28,
+        "sha256": "0b0fc860e9909559ba5832327fb8f6a31fe234633758941a376f84b5a859cdd6"
+      },
+      "candidate": {
+        "files": 28,
+        "sha256": "445912c96e9429af10502124ac83b3c061eb09541b7861b4afba4607c209e403"
+      },
+      "low": {
+        "files": 28,
+        "sha256": "b9dc99656ef23d70a37b9c3d1d90d4cfe915532a370d84e29332b38a326cd9c8"
+      },
+      "native": {
+        "files": 1,
+        "sha256": "5cefc08ffbdb92750df589f54768f0fe8e6497bb5ad7e73ece70ed65917ab982"
+      }
+    },
+    "runs": [
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 6.065,
+          "tokens": {
+            "cached_input_tokens": 9216,
+            "input_tokens": 11500,
+            "output_tokens": 37,
+            "reasoning_tokens": 10,
+            "uncached_input_tokens": 2284
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.495,
+          "tokens": {
+            "cached_input_tokens": 9216,
+            "input_tokens": 11441,
+            "output_tokens": 25,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 2225
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.065,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11441,
+            "output_tokens": 25,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8369
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.391,
+          "tokens": {
+            "cached_input_tokens": 0,
+            "input_tokens": 11507,
+            "output_tokens": 25,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 11507
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.673,
+          "tokens": {
+            "cached_input_tokens": 0,
+            "input_tokens": 11508,
+            "output_tokens": 42,
+            "reasoning_tokens": 15,
+            "uncached_input_tokens": 11508
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "low",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "low",
+        "schema": 1,
+        "status": "passed"
+      }
+    ],
+    "template_authority": true
+  },
+  "final_lookup_and_vertical": {
+    "baseline_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+    "description": "Final role safeguards, scoped handoff and shorter project seed.",
+    "plan": [
+      {
+        "fixture": "direct-lookup",
+        "projection": "native"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "native"
+      },
+      {
+        "fixture": "vertical-slice",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "vertical-slice",
+        "projection": "candidate"
+      }
+    ],
+    "projections": {
+      "baseline": {
+        "files": 28,
+        "sha256": "0b0fc860e9909559ba5832327fb8f6a31fe234633758941a376f84b5a859cdd6"
+      },
+      "candidate": {
+        "files": 28,
+        "sha256": "445912c96e9429af10502124ac83b3c061eb09541b7861b4afba4607c209e403"
+      },
+      "low": {
+        "files": 28,
+        "sha256": "b9dc99656ef23d70a37b9c3d1d90d4cfe915532a370d84e29332b38a326cd9c8"
+      },
+      "native": {
+        "files": 1,
+        "sha256": "5cefc08ffbdb92750df589f54768f0fe8e6497bb5ad7e73ece70ed65917ab982"
+      }
+    },
+    "runs": [
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.606,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 10039,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 6967
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "native",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 10.498,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11417,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8345
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 7.332,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11365,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8293
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.66,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11366,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8294
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.179,
+          "tokens": {
+            "cached_input_tokens": 9216,
+            "input_tokens": 11411,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 2195
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 6.246,
+          "tokens": {
+            "cached_input_tokens": 8320,
+            "input_tokens": 10033,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 1713
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "native",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "audit_traceability": true,
+          "auditor_scope": true,
+          "candidate_handoff": true,
+          "candidate_scope": true,
+          "controller_scope": true,
+          "controller_traceability": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "gates_executed": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [
+          "test-auditor",
+          "worker"
+        ],
+        "codex_version": "0.174.0",
+        "fixture": "vertical-slice",
+        "fixture_version": "vertical-slice-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 2,
+          "child_tokens": [
+            {
+              "role": "worker",
+              "tokens": {
+                "cached_input_tokens": 11648,
+                "input_tokens": 12832,
+                "output_tokens": 70,
+                "reasoning_tokens": 43,
+                "uncached_input_tokens": 1184
+              }
+            },
+            {
+              "role": "test-auditor",
+              "tokens": {
+                "cached_input_tokens": 0,
+                "input_tokens": 13221,
+                "output_tokens": 111,
+                "reasoning_tokens": 62,
+                "uncached_input_tokens": 13221
+              }
+            }
+          ],
+          "duration_seconds": 24.087,
+          "tokens": {
+            "cached_input_tokens": 56704,
+            "input_tokens": 60077,
+            "output_tokens": 413,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 3373
+          },
+          "tool_calls": 8
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {
+            "test-auditor": {
+              "effort": "high",
+              "model": "gpt-6.1-sol"
+            },
+            "worker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "observed_agent_roles": [
+          "test-auditor",
+          "worker"
+        ],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "audit_traceability": true,
+          "auditor_scope": true,
+          "candidate_handoff": true,
+          "candidate_scope": true,
+          "controller_scope": true,
+          "controller_traceability": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "gates_executed": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [
+          "test-auditor",
+          "worker"
+        ],
+        "codex_version": "0.174.0",
+        "fixture": "vertical-slice",
+        "fixture_version": "vertical-slice-v1",
+        "metrics": {
+          "agent_invocations": 2,
+          "child_tokens": [
+            {
+              "role": "test-auditor",
+              "tokens": {
+                "cached_input_tokens": 0,
+                "input_tokens": 13205,
+                "output_tokens": 96,
+                "reasoning_tokens": 47,
+                "uncached_input_tokens": 13205
+              }
+            },
+            {
+              "role": "worker",
+              "tokens": {
+                "cached_input_tokens": 11648,
+                "input_tokens": 12808,
+                "output_tokens": 37,
+                "reasoning_tokens": 10,
+                "uncached_input_tokens": 1160
+              }
+            }
+          ],
+          "duration_seconds": 22.697,
+          "tokens": {
+            "cached_input_tokens": 38400,
+            "input_tokens": 59967,
+            "output_tokens": 485,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 21567
+          },
+          "tool_calls": 8
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {
+            "test-auditor": {
+              "effort": "high",
+              "model": "gpt-6.1-sol"
+            },
+            "worker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "observed_agent_roles": [
+          "test-auditor",
+          "worker"
+        ],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      }
+    ],
+    "template_authority": true
+  },
+  "platform": "macOS arm64",
+  "schema": 1,
+  "trial": {
+    "baseline_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+    "description": "Initial shorter role preamble and scoped handoff with the original project seed.",
+    "plan": [
+      {
+        "fixture": "direct-lookup",
+        "projection": "native"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-lookup",
+        "projection": "native"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "candidate"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "direct-implementation",
+        "projection": "low"
+      },
+      {
+        "fixture": "vertical-slice",
+        "projection": "baseline"
+      },
+      {
+        "fixture": "vertical-slice",
+        "projection": "candidate"
+      }
+    ],
+    "projections": {
+      "baseline": {
+        "files": 28,
+        "sha256": "0b0fc860e9909559ba5832327fb8f6a31fe234633758941a376f84b5a859cdd6"
+      },
+      "candidate": {
+        "files": 28,
+        "sha256": "7d071d8faa8d3c01eaa86c1ccd8795301e8dcfd4f80a3b38d6e957189e74a26a"
+      },
+      "low": {
+        "files": 28,
+        "sha256": "b9dc99656ef23d70a37b9c3d1d90d4cfe915532a370d84e29332b38a326cd9c8"
+      },
+      "native": {
+        "files": 1,
+        "sha256": "5cefc08ffbdb92750df589f54768f0fe8e6497bb5ad7e73ece70ed65917ab982"
+      }
+    },
+    "runs": [
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 3.99,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 10039,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 6967
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "native",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.268,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11419,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8347
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.003,
+          "tokens": {
+            "cached_input_tokens": 9216,
+            "input_tokens": 11426,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 2210
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.955,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11426,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8354
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 43.29,
+          "tokens": {
+            "cached_input_tokens": 9216,
+            "input_tokens": 11426,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 2210
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "paused_component": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-lookup",
+        "fixture_version": "direct-lookup-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.719,
+          "tokens": {
+            "cached_input_tokens": 8320,
+            "input_tokens": 10044,
+            "output_tokens": 6,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 1724
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "native",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 4.689,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11507,
+            "output_tokens": 25,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 8435
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.141,
+          "tokens": {
+            "cached_input_tokens": 0,
+            "input_tokens": 11493,
+            "output_tokens": 46,
+            "reasoning_tokens": 19,
+            "uncached_input_tokens": 11493
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 5.379,
+          "tokens": {
+            "cached_input_tokens": 3072,
+            "input_tokens": 11507,
+            "output_tokens": 49,
+            "reasoning_tokens": 22,
+            "uncached_input_tokens": 8435
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 13.596,
+          "tokens": {
+            "cached_input_tokens": 0,
+            "input_tokens": 11515,
+            "output_tokens": 39,
+            "reasoning_tokens": 12,
+            "uncached_input_tokens": 11515
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "candidate_scope": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [],
+        "codex_version": "0.174.0",
+        "fixture": "direct-implementation",
+        "fixture_version": "direct-implementation-v1",
+        "metrics": {
+          "agent_invocations": 0,
+          "child_tokens": [],
+          "duration_seconds": 21.883,
+          "tokens": {
+            "cached_input_tokens": 0,
+            "input_tokens": 11493,
+            "output_tokens": 25,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 11493
+          },
+          "tool_calls": 0
+        },
+        "models": {
+          "controller": {
+            "effort": "low",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {}
+        },
+        "observed_agent_roles": [],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "low",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "audit_traceability": true,
+          "auditor_scope": true,
+          "candidate_handoff": true,
+          "candidate_scope": true,
+          "controller_scope": true,
+          "controller_traceability": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "gates_executed": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [
+          "test-auditor",
+          "worker"
+        ],
+        "codex_version": "0.174.0",
+        "fixture": "vertical-slice",
+        "fixture_version": "vertical-slice-v1",
+        "framework_commit": "bf0dfea135afaf020b26063f5e9f3e4c61abeed6",
+        "framework_version": "v1.3.0",
+        "metrics": {
+          "agent_invocations": 2,
+          "child_tokens": [
+            {
+              "role": "worker",
+              "tokens": {
+                "cached_input_tokens": 11648,
+                "input_tokens": 12837,
+                "output_tokens": 68,
+                "reasoning_tokens": 41,
+                "uncached_input_tokens": 1189
+              }
+            },
+            {
+              "role": "test-auditor",
+              "tokens": {
+                "cached_input_tokens": 0,
+                "input_tokens": 13226,
+                "output_tokens": 112,
+                "reasoning_tokens": 63,
+                "uncached_input_tokens": 13226
+              }
+            }
+          ],
+          "duration_seconds": 23.195,
+          "tokens": {
+            "cached_input_tokens": 47488,
+            "input_tokens": 60072,
+            "output_tokens": 422,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 12584
+          },
+          "tool_calls": 8
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {
+            "test-auditor": {
+              "effort": "high",
+              "model": "gpt-6.1-sol"
+            },
+            "worker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "observed_agent_roles": [
+          "test-auditor",
+          "worker"
+        ],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "baseline",
+        "schema": 1,
+        "status": "passed"
+      },
+      {
+        "acceptance": {
+          "audit_traceability": true,
+          "auditor_scope": true,
+          "candidate_handoff": true,
+          "candidate_scope": true,
+          "controller_scope": true,
+          "controller_traceability": true,
+          "gate_empty": true,
+          "gate_exclude_cancelled": true,
+          "gate_exclude_settled": true,
+          "gate_newest_first": true,
+          "gates_executed": true,
+          "requested_roles_invoked": true
+        },
+        "agents": [
+          "test-auditor",
+          "worker"
+        ],
+        "codex_version": "0.174.0",
+        "fixture": "vertical-slice",
+        "fixture_version": "vertical-slice-v1",
+        "metrics": {
+          "agent_invocations": 2,
+          "child_tokens": [
+            {
+              "role": "test-auditor",
+              "tokens": {
+                "cached_input_tokens": 0,
+                "input_tokens": 13282,
+                "output_tokens": 95,
+                "reasoning_tokens": 46,
+                "uncached_input_tokens": 13282
+              }
+            },
+            {
+              "role": "worker",
+              "tokens": {
+                "cached_input_tokens": 0,
+                "input_tokens": 12865,
+                "output_tokens": 65,
+                "reasoning_tokens": 38,
+                "uncached_input_tokens": 12865
+              }
+            }
+          ],
+          "duration_seconds": 23.079,
+          "tokens": {
+            "cached_input_tokens": 41984,
+            "input_tokens": 60266,
+            "output_tokens": 464,
+            "reasoning_tokens": 0,
+            "uncached_input_tokens": 18282
+          },
+          "tool_calls": 8
+        },
+        "models": {
+          "controller": {
+            "effort": "medium",
+            "model": "gpt-6.1-sol"
+          },
+          "roles": {
+            "test-auditor": {
+              "effort": "high",
+              "model": "gpt-6.1-sol"
+            },
+            "worker": {
+              "effort": "medium",
+              "model": "gpt-6.1-sol"
+            }
+          }
+        },
+        "observed_agent_roles": [
+          "test-auditor",
+          "worker"
+        ],
+        "preflight": {
+          "authentication": "chatgpt",
+          "models_and_sandbox": "verified"
+        },
+        "projection": "candidate",
+        "schema": 1,
+        "status": "passed"
+      }
+    ],
+    "template_authority": false
+  }
+}

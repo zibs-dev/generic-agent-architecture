@@ -72,6 +72,14 @@ def digest_files(files):
     return digest.hexdigest()
 
 
+def role_configuration(path, data):
+    role = tomllib.loads(data.decode())
+    if (role.keys() != ROLE_FIELDS or role.get("name") != Path(path).stem
+            or any(not isinstance(value, str) or not value.strip() for value in role.values())):
+        raise run.Failure("unsafe_runtime_snapshot")
+    return run.configuration(role["model"], role["model_reasoning_effort"])
+
+
 @dataclass(frozen=True)
 class Snapshot:
     commit: str
@@ -126,12 +134,8 @@ def load(commit, frozen_authority=None):
     for path, data in files.items():
         if not path.startswith(".codex/agents/"):
             continue
-        role = tomllib.loads(data.decode())
         # All discoverable role files are validated, including roles the fixture does not expect.
-        if (role.keys() != ROLE_FIELDS or role.get("name") != Path(path).stem
-                or any(not isinstance(value, str) or not value.strip() for value in role.values())):
-            raise run.Failure("unsafe_runtime_snapshot")
-        roles[role["name"]] = run.configuration(role["model"], role["model_reasoning_effort"])
+        roles[Path(path).stem] = role_configuration(path, data)
 
     config = tomllib.loads(select_blob(tree, "templates/.codex/config.toml").decode())
     controller = run.configuration(config["model"], config["model_reasoning_effort"])

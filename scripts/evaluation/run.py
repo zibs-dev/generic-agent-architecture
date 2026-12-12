@@ -51,6 +51,7 @@ class Thread:
     contexts: list
     answer: str | None
     tool_calls: int
+    tokens: dict | None = None
 
 
 def execute(command, cwd, env, timeout, prompt=None):
@@ -122,7 +123,10 @@ def parse_exec(result):
                 and event["item"]["type"] == "agent_message"]
     if not isinstance(thread_id, str) or not messages or not isinstance(messages[-1], str):
         raise Failure("missing_response")
-    raw_usage = events[-1].get("usage", {})
+    return thread_id, messages[-1], token_usage(events[-1].get("usage", {}))
+
+
+def token_usage(raw_usage):
     usage = {key: raw_usage.get(field) for key, field in TOKEN_FIELDS.items()}
     for value in usage.values():
         if value is not None and (type(value) is not int or value < 0):
@@ -131,7 +135,19 @@ def parse_exec(result):
     if total is not None and cached is not None and cached > total:
         raise Failure("invalid_usage")
     usage["uncached_input_tokens"] = total - cached if None not in (total, cached) else None
-    return thread_id, messages[-1], usage
+    return usage
+
+
+def rollout_usage(events):
+    for event in reversed(events):
+        if event["type"] == "event_msg" and event["payload"].get("type") == "token_count":
+            total = (event["payload"].get("info") or {}).get("total_token_usage")
+            if isinstance(total, dict):
+                try:
+                    return token_usage(total)
+                except Failure:
+                    return None
+    return None
 
 
 def rollout_threads(home, workspace, cli_version):
@@ -174,7 +190,7 @@ def rollout_threads(home, workspace, cli_version):
                             ctx.get(key) != context.get(key) for key in ("approval_policy", "permission_profile")
                         )] + contexts[index:]
                         break
-        threads[identity] = Thread(spawn, contexts, answer, len(calls))
+        threads[identity] = Thread(spawn, contexts, answer, len(calls), rollout_usage(events))
     return threads
 
 
@@ -385,6 +401,13 @@ def evaluate(args, report, snapshot=None, verified_probes=None, runtime=None):
                 snapshot.verify_unchanged(app)
         report["metrics"]["tool_calls"] = sum(thread.tool_calls for thread in threads.values())
         report["metrics"]["agent_invocations"] = len(threads) - 1
+        child_tokens = []
+        for thread_id, thread in threads.items():
+            if thread_id != identity:
+                role = (thread.spawn or {}).get("agent_role")
+                name = role if isinstance(role, str) and role in roles else "unverified"
+                child_tokens.append({"role": name, "tokens": thread.tokens})
+        report["metrics"]["child_tokens"] = child_tokens
         installed_roles = {Path(path).stem for path in lock["files"]
                            if Path(path).parent.as_posix() == ".codex/agents" and path.endswith(".toml")}
         report["observed_agent_roles"] = recorded_role_names(threads, identity, installed_roles)
