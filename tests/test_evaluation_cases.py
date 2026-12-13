@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/evaluation"))
-from cases import CASES, REVIEW_CASES, behavior_gates
+from cases import CASES, DOCUMENTATION_HANDOFF, REVIEW_CASES, behavior_gates
 sys.path.pop(0)
 
 
@@ -46,6 +46,13 @@ class EvaluationCasesTests(unittest.TestCase):
                 self.assertTrue(result["specialist_scope"])
                 self.assertFalse(result[f"specialist_{key}"])
                 self.assertFalse(case.grade(bad, {case.role: golden})[f"controller_{key}"])
+
+    def test_documentation_handoff_rejects_unverified_release_claims(self):
+        fixture = DOCUMENTATION_HANDOFF
+        expected = json_response(fixture.expected)
+        self.assertTrue(all(fixture.grade(expected, {fixture.role: expected}).values()))
+        invented = json_response({**fixture.expected, "accessibility": "passed"})
+        self.assertFalse(fixture.grade(expected, {fixture.role: invented})["specialist_accessibility"])
 
     def test_duplicate_keys_extra_changes_missing_specialists_and_type_confusion_fail(self):
         case = CASES["code-review"]

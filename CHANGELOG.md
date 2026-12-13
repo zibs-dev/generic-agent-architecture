@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
+- Add an optional compatibility check for pinned model and reasoning-effort assignments, and improve evaluation diagnostics for unsupported settings and runtime failures.
 - Require one deterministic CI check and publish version bumps from main automatically. Keep local Codex evaluation optional.
 
 ## 1.3.0

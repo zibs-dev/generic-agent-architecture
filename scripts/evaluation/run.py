@@ -17,24 +17,26 @@ import time
 import tomllib
 
 import smoke
-from cases import CASES
+from cases import CASES, DOCUMENTATION_HANDOFF
 
 ROOT = Path(__file__).resolve().parents[2]
 TAG = re.compile(r"v\d+\.\d+\.\d+")
 MODEL = re.compile(r"[a-z0-9][a-z0-9.-]*")
-EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
+EFFORTS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
 DISABLED = ("shell_tool", "view_image", "apps", "plugins", "hooks",
             "browser_use", "browser_use_external", "computer_use", "image_generation",
             "skill_mcp_dependency_install", "shell_snapshot", "unified_exec",
             "code_mode", "code_mode_only", "code_mode_host")
 COLLAB_TOOLS = {"spawn_agent", "wait_agent", "send_input", "close_agent", "resume_agent",
                 "list_agents", "send_message", "followup_task", "interrupt_agent"}
+MODEL_FALLBACK_WARNINGS = ("falling back to default model", "no model info found",
+                           "falling back to default metadata")
 TOKEN_FIELDS = {"input_tokens": "input_tokens",
                 "cached_input_tokens": "cached_input_tokens",
                 "output_tokens": "output_tokens",
                 "reasoning_tokens": "reasoning_output_tokens"}
 LOCK_PATH = Path("/tmp") / f"gaa-codex-eval-{os.getuid()}.lock"
-FIXTURES = {"smoke": smoke, **CASES}
+FIXTURES = {"smoke": smoke, **CASES, "documentation-handoff": DOCUMENTATION_HANDOFF}
 DISABLED_HOST_WARNING = (
     "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; "
     "enable `features.code_mode_host` and install `codex-code-mode-host`."
@@ -83,32 +85,48 @@ def objects(lines):
 
 def error_code(text):
     text = text.lower()
-    if any(pattern in text for pattern in (
-            "usage limit", "usage_limit", "rate limit", "rate_limit", "quota exceeded", "429")):
+    status = re.search(r'\b(?:http(?: status)?|status(?: code)?)"?[: ]+(401|429)\b', text)
+    if (status and status[1] == "429") or any(pattern in text for pattern in (
+            "usage limit", "usage_limit", "rate limit", "rate_limit", "quota exceeded", "too many requests")):
         return "usage_limit"
-    if any(pattern in text for pattern in (
-            "not supported", "unsupported model", "model_not_found", "model does not exist",
-            "model is not available", "falling back to default model", "no model info found",
-            "falling back to default metadata")):
-        return "unsupported_model"
-    if any(pattern in text for pattern in (
-            "unauthorized", "not logged in", "authentication", "token_refresh", "401")):
+    if (status and status[1] == "401") or any(pattern in text for pattern in (
+            "unauthorized", "not logged in", "authentication", "token_refresh")):
         return "authentication_failed"
     if "sandbox-exec" in text or "fs sandbox helper failed" in text:
         return "sandbox_unavailable"
+    if any(pattern in text for pattern in (
+            "connection refused", "connection reset", "failed to connect",
+            "could not resolve", "dns error", "network is unreachable", "stream disconnected")):
+        return "connectivity_failed"
+    if (re.search(r"reasoning[ _.-]+effort.{0,100}(?:not supported|unsupported|invalid|not available)", text)
+            or re.search(r"(?:unsupported|invalid).{0,30}reasoning[ _.-]+effort", text)):
+        return "unsupported_reasoning_effort"
+    if (any(pattern in text for pattern in (
+            "unsupported model", "model_not_found", "model does not exist",
+            "model is not available", *MODEL_FALLBACK_WARNINGS))
+            or re.search(r"model.{0,100}(?:is not supported|is not available|not found|has been retired)", text)):
+        return "unsupported_model"
     return "codex_execution_failed"
 
 
 def parse_exec(result):
     code, stdout, stderr = result
-    events = list(objects(stdout))
+    warning = error_code(stderr)
+    try:
+        events = list(objects(stdout))
+    except (ValueError, Failure):
+        if code and warning != "codex_execution_failed":
+            raise Failure(warning) from None
+        raise
     errors = [event for event in events if event["type"] in {"error", "turn.failed"}
               or (event.get("item", {}).get("type") == "error"
                   and event["item"].get("message") != DISABLED_HOST_WARNING)]
     if code or errors:
         raise Failure(error_code(stderr + json.dumps(errors)))
-    if error_code(stderr) == "unsupported_model":
+    if any(pattern in stderr.lower() for pattern in MODEL_FALLBACK_WARNINGS):
         raise Failure("unsupported_model")
+    if warning in {"unsupported_model", "unsupported_reasoning_effort"}:
+        raise Failure(warning)
     stages = [event["type"] for event in events
               if event["type"] in {"thread.started", "turn.started", "turn.completed"}]
     if stages != ["thread.started", "turn.started", "turn.completed"]:
@@ -256,7 +274,7 @@ def recorded_role_names(threads, controller, installed_roles):
 
 
 def configuration(model, effort):
-    if not isinstance(model, str) or not MODEL.fullmatch(model) or effort not in EFFORTS:
+    if not isinstance(model, str) or not MODEL.fullmatch(model) or not isinstance(effort, str) or effort not in EFFORTS:
         raise Failure("invalid_model_configuration")
     return {"model": model, "effort": effort}
 
@@ -329,6 +347,35 @@ def runtime_identity():
     return cli, auth
 
 
+def runtime_preflight(cli, auth, root, timeout):
+    env = private_environment(root / "preflight-cli", auth)
+    cli_version = execute([cli, "--version"], root, env, timeout)
+    match = re.fullmatch(r"codex-cli (\d+\.\d+\.\d+)", cli_version[1].strip())
+    if cli_version[0] or not match or tuple(map(int, match[1].split("."))) < (0, 174, 0):
+        raise Failure("unsupported_cli_version")
+    login = execute([cli, "-c", 'cli_auth_credentials_store="file"', "login", "status"], root, env, timeout)
+    if login[0] or "Logged in using ChatGPT" not in (login[1] + login[2]).splitlines():
+        reason = error_code(login[2])
+        raise Failure(reason if reason in {"usage_limit", "connectivity_failed"} else "chatgpt_auth_required")
+    return match[1], env
+
+
+def group_model_assignments(assignments):
+    groups = {}
+    for name, config in sorted(assignments.items()):
+        groups.setdefault((config["model"], config["effort"]), []).append(name)
+    return groups
+
+
+def probe_model(cli, auth, home, workspace, config, version, timeout):
+    _, answer, threads = run_turn(cli, home, workspace, auth, config, version, timeout,
+                                  "Reply only with OK. Do not use tools.")
+    if len(threads) != 1 or any(thread.tool_calls for thread in threads.values()):
+        raise Failure("unexpected_preflight_tool")
+    if answer.strip() != "OK":
+        raise Failure("invalid_preflight_response")
+
+
 def new_report(fixture, version):
     return {"schema": 1, "fixture_version": FIXTURES[fixture].VERSION, "framework_version": version,
             "preflight": {}, "metrics": {}, "agents": [], "acceptance": {}, "status": "failed"}
@@ -342,16 +389,8 @@ def evaluate(args, report, snapshot=None, verified_probes=None, runtime=None):
     with run_lock(), tempfile.TemporaryDirectory(prefix="gaa-eval-") as directory:
         root = Path(directory).resolve()
         app = root / "project"
-        env = private_environment(root / "preflight-cli", auth)
-        cli_version = execute([cli, "--version"], root, env, args.timeout)
-        match = re.fullmatch(r"codex-cli (\d+\.\d+\.\d+)", cli_version[1].strip())
-        if cli_version[0] or not match or tuple(map(int, match[1].split("."))) < (0, 174, 0):
-            raise Failure("unsupported_cli_version")
-        report["codex_version"] = match[1]
-        login = execute([cli, "-c", 'cli_auth_credentials_store="file"', "login", "status"],
-                        root, env, args.timeout)
-        if login[0] or "Logged in using ChatGPT" not in (login[1] + login[2]).splitlines():
-            raise Failure("chatgpt_auth_required")
+        version, env = runtime_preflight(cli, auth, root, args.timeout)
+        report["codex_version"] = version
         report["preflight"]["authentication"] = "chatgpt"
         if snapshot is None:
             install = [sys.executable, str(ROOT / "scripts/framework.py")]
@@ -367,7 +406,8 @@ def evaluate(args, report, snapshot=None, verified_probes=None, runtime=None):
             raise Failure("invalid_framework_identity")
         report["framework_commit"] = lock["commit"]
         settings = tomllib.loads((app / ".codex/config.toml").read_text())
-        controller = configuration(args.model or settings["model"], settings["model_reasoning_effort"])
+        model = settings["model"] if args.model is None else args.model
+        controller = configuration(model, settings["model_reasoning_effort"])
         roles = {}
         for role in fixture.ROLES:
             path = app / ".codex/agents" / f"{role}.toml"
@@ -378,23 +418,22 @@ def evaluate(args, report, snapshot=None, verified_probes=None, runtime=None):
         report["models"] = {"controller": controller, "roles": roles}
         preflight = root / "model-preflight"
         preflight.mkdir()
-        configs = {(config["model"], config["effort"]) for config in [controller, *roles.values()]}
-        for index, (model, effort) in enumerate(sorted(configs)):
-            probe_key = (cli, match[1], model, effort)
+        assignments = {"controller": controller, **{f"agent:{role}": config for role, config in roles.items()}}
+        for index, ((model, effort), affected) in enumerate(group_model_assignments(assignments).items()):
+            probe_key = (cli, version, model, effort)
             if probe_key in verified_probes:
                 continue
-            role_config = configuration(model, effort)
-            _, answer, threads = run_turn(cli, root / f"probe-{index}", preflight, auth, role_config,
-                                          match[1], args.timeout, "Reply only with OK. Do not use tools.")
-            if len(threads) != 1 or any(thread.tool_calls for thread in threads.values()):
-                raise Failure("unexpected_preflight_tool")
-            if answer.strip() != "OK":
-                raise Failure("invalid_preflight_response")
+            try:
+                probe_model(cli, auth, root / f"probe-{index}", preflight,
+                            configuration(model, effort), version, args.timeout)
+            except Failure:
+                report["model_preflight_failure"] = {"model": model, "effort": effort, "assignments": affected}
+                raise
             verified_probes.add(probe_key)
         report["preflight"]["models_and_sandbox"] = "verified"
         try:
             identity, answer, threads = run_turn(cli, root / "runtime", app, auth, controller,
-                                                 match[1], args.timeout, fixture.PROMPT, report["metrics"],
+                                                 version, args.timeout, fixture.PROMPT, report["metrics"],
                                                  max_children=len(roles))
         finally:
             if snapshot is not None:
