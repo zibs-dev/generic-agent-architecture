@@ -1,6 +1,8 @@
 name: Framework CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -39,8 +41,6 @@ jobs:
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      tag: ${{ steps.metadata.outputs.tag }}
     steps:
       - name: Require successful test matrix
         env:
@@ -59,23 +59,38 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           tag=$(python3 -I scripts/release.py check "$BASE")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-  publish:
-    needs: check
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success' && needs.check.outputs.tag != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: true
-      - name: Publish the tested commit
+      - name: Save release context for CD
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.check.outputs.tag }}
+          BASE: ${{ github.event.before }}
+          TAG: ${{ steps.metadata.outputs.tag }}
+          CANDIDATE: ${{ github.sha }}
+          CONTEXT_PATH: ${{ runner.temp }}/gaa-release-context.json
         run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 -I scripts/release.py publish "$TAG" "$GITHUB_REPOSITORY"
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          base = os.environ["BASE"]
+          candidate = os.environ["CANDIDATE"]
+          tag = os.environ["TAG"]
+          if not re.fullmatch(r"[0-9a-f]{40}", base):
+              raise SystemExit("Invalid pre-push commit in release context.")
+          if not re.fullmatch(r"[0-9a-f]{40}", candidate):
+              raise SystemExit("Invalid candidate commit in release context.")
+          if tag and not re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", tag):
+              raise SystemExit("Invalid release tag in release context.")
+          Path(os.environ["CONTEXT_PATH"]).write_text(
+              json.dumps({"base_sha": base, "candidate_sha": candidate, "tag": tag}) + "\n",
+              encoding="utf-8",
+          )
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        with:
+          name: gaa-release-context-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gaa-release-context.json
+          if-no-files-found: error
+          retention-days: 7

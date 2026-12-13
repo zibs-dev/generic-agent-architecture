@@ -105,13 +105,42 @@ else:
         output = self.git("ls-remote", "--refs", "origin", f"refs/tags/{tag}")
         return output.partition("\t")[0]
 
-    def test_ordinary_merge_has_no_release_intent_even_when_version_is_untagged(self):
-        merged = self.commit("1.3.0")
-        self.commit("1.3.0", "# Changelog\n\n## Unreleased\n\n- Ordinary change.\n")
-        result = self.check(merged)
+    def test_ordinary_merge_at_latest_released_version_has_no_release_intent(self):
+        self.commit("1.2.0", "# Changelog\n\n## Unreleased\n\n- Ordinary change.\n")
+        result = self.check(self.base)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "")
-        self.assertFalse(self.remote_ref("v1.3.0"))
+
+    def test_unreleased_version_triggers_even_when_push_does_not_change_it(self):
+        unreleased = self.commit("1.3.0")
+        self.commit("1.3.0", "# Changelog\n\n## 1.3.0\n\n- Change.\n")
+        result = self.check(unreleased)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "v1.3.0")
+
+    def test_older_ci_run_cannot_publish_after_a_newer_release(self):
+        older = self.commit("1.3.0")
+        self.commit("1.3.1")
+        self.git("tag", "-am", "newer release", "v1.3.1")
+        self.git("checkout", "--detach", older)
+        result = self.check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("latest stable release", result.stderr)
+
+    def test_ci_and_cd_workflows_gate_release_on_successful_main_ci(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        cd = (ROOT / ".github/workflows/cd.yml").read_text()
+        self.assertRegex(ci, r"(?m)^  push:\n    branches: \[main\]$")
+        self.assertRegex(ci, r"(?m)^  pull_request:\n    branches: \[main\]$")
+        self.assertNotRegex(ci, r"(?m)^  publish:")
+        self.assertIn("actions/upload-artifact@", ci)
+        self.assertIn('workflows: ["Framework CI"]', cd)
+        self.assertIn("github.event.workflow_run.event == 'push'", cd)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", cd)
+        self.assertIn("github.event.workflow_run.head_sha", cd)
+        self.assertIn("actions/download-artifact@", cd)
+        self.assertIn('test "$tag" = "$CI_TAG"', cd)
+        self.assertIn("steps.release.outputs.tag != ''", cd)
 
     def test_valid_bump_produces_release_for_exact_commit_and_retry_is_idempotent(self):
         candidate = self.commit("1.3.0")
@@ -161,15 +190,12 @@ else:
         self.git("fetch", "--tags", "origin")
         self.assertNotEqual(self.check().returncode, 0)
 
-    def test_recover_after_tag_creation_and_newer_release(self):
+    def test_recover_after_tag_creation(self):
         candidate = self.commit("1.3.0")
         result = self.publish("1.3.0", GAA_TEST_FAIL_RELEASE="before")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.remote_ref("v1.3.0"), candidate)
         self.assertFalse((self.remote / "v1.3.0.json").exists())
-        self.commit("1.3.1")
-        result = self.publish("1.3.1", GAA_TEST_FAIL_RELEASE="after")
-        self.assertEqual(result.returncode, 0, result.stderr)
         self.git("fetch", "--tags", "origin")
         self.git("checkout", "--detach", candidate)
         result = self.check()

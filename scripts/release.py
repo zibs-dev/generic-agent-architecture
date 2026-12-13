@@ -54,19 +54,33 @@ def check(base):
         stdout=sys.stderr, check=True,
     )
     previous, current = version_at(base), version_at("HEAD")
-    if current == previous:
-        return ""
-    tag = f"v{current}"
-    tags = git("tag", "--list", "v*").splitlines()
-    if tag in tags and git("rev-parse", f"refs/tags/{tag}^{{commit}}") != git("rev-parse", "HEAD"):
-        raise ValueError(f"Stable tag {tag} already points to a different commit.")
-    # Tags on descendants are possible when rerunning an older push after a later release.
-    prior_tags = [
-        name for name in git("tag", "--merged", base, "--list", "v*").splitlines()
+    if version_key(current) < version_key(previous):
+        raise ValueError("VERSION must not decrease from the base version.")
+    # Include tags from later commits so delayed CI runs cannot publish lower versions.
+    stable_tags = [
+        name for name in git("tag", "--list", "v*").splitlines()
         if VERSION.fullmatch(name[1:])
     ]
-    if version_key(current) <= max(map(version_key, [previous, *(name[1:] for name in prior_tags)])):
-        raise ValueError("VERSION must increase beyond the base version and its stable tags.")
+    if stable_tags:
+        released_tag = max(stable_tags, key=lambda name: version_key(name[1:]))
+        released = released_tag[1:]
+        released_commit = git("rev-parse", f"refs/tags/{released_tag}^{{commit}}")
+        if version_at(released_commit) != released:
+            raise ValueError(f"Stable tag {released_tag} does not match VERSION at its commit.")
+    else:
+        released = previous
+    if version_key(current) < version_key(released):
+        raise ValueError("VERSION must not be less than the latest stable release.")
+    if version_key(current) == version_key(released):
+        tag = f"v{current}"
+        if tag in stable_tags:
+            tag_commit = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
+            if tag_commit == git("rev-parse", "HEAD"):
+                return tag
+        return ""
+    tag = f"v{current}"
+    if tag in stable_tags and git("rev-parse", f"refs/tags/{tag}^{{commit}}") != git("rev-parse", "HEAD"):
+        raise ValueError(f"Stable tag {tag} already points to a different commit.")
     release_notes(current)
     return tag
 
