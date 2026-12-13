@@ -3,6 +3,7 @@
 Versioned, project-aware engineering agents for Codex. One shared agent pool, one project-owned `AGENTS.md`, one concise execution lifecycle. No prescribed application stack.
 
 See the [GAA project documentation](docs/STRUCTURE.md) for requirements, architecture, verification and the development roadmap.
+For available commands and the values they require, see the [GAA command and query guide](docs/QUERY_GUIDE.md).
 
 ## 1. Get the framework
 

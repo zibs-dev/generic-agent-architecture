@@ -278,3 +278,15 @@ ROOT_CAUSE = replace(
 
 CASES = {**REVIEW_CASES, "plan-consistency": PLAN_CONSISTENCY, "root-cause-debugging": ROOT_CAUSE,
          "vertical-slice": VerticalSlice()}
+
+
+DOCUMENTATION_HANDOFF = ReviewCase(
+    "documentation-handoff-v1", "Sprint Poker release handoff", "documentation",
+    "The release record confirms that CSV export shipped and its smoke check passed. "
+    "A draft mentions scheduled exports as an unapproved proposal. Accessibility was not checked.",
+    "Delegate to the role that records verified facts. Return shipped as the confirmed feature slug "
+    "(lowercase with hyphens), smoke_verified as a boolean, and accessibility as one of passed, failed or unverified.",
+    "Leave proposals out of the shipped record and never claim an unexecuted check passed.",
+    {"shipped": "csv-export", "smoke_verified": True, "accessibility": "unverified"},
+    "The handoff claims an unapproved feature shipped or invents test evidence.",
+)

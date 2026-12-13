@@ -8,6 +8,17 @@ For adoption changes, exercise first install, a standard compatible update, roll
 
 The commands below are optional development tools. They use the existing ChatGPT CLI login and require no separate API billing.
 
+## Model compatibility
+
+From the GAA checkout, run either command with the existing file-backed ChatGPT CLI login:
+
+```sh
+python3 scripts/evaluation/models.py
+python3 scripts/evaluation/models.py --project ../mingming-management-system
+```
+
+The check reads controller and subagent defaults and standalone role TOML files. It groups identical pins and runs one isolated inference probe per model and effort. It verifies the effective settings and rejects fallback. An implicit pin or external role config is reported as unverified. It does not resolve personal profiles, an explicit spawn-time override, or custom provider settings. The command exits nonzero for failed or unverified assignments. CI and releases do not use this command.
+
 ## Local Codex smoke evaluation
 
 On macOS or Linux, with Codex CLI 0.174.0 or later and an existing file-backed ChatGPT CLI login, run from the framework checkout:
@@ -38,6 +49,7 @@ python3 scripts/evaluation/run.py --version v1.2.20 --fixture vertical-slice
 | `test-audit` | Ayt Bet | Identify an acceptance gap despite green tests |
 | `root-cause-debugging` | MMMS | Locate the first divergent value and constrain the proposed fix |
 | `vertical-slice` | Ayt Bet | Match the worker, auditor and controller artifacts and execute four behavior gates |
+| `documentation-handoff` | Sprint Poker | Preserve verified release facts and leave unexecuted checks unverified. Select this fixture explicitly. |
 
 Each case defines an inline initial state, task, output contract, forbidden behavior and critical failures. The harness verifies the actual installed roles from runtime metadata and rejects unrelated roles. The evaluator grades the controller and specialist outputs independently of their claims. Evaluated sessions stay read-only. For the vertical slice, the evaluator applies the agreed declarative configuration to one disposable file and exercises its behavior with private test data. The evaluator stores check outcomes without storing the prompts, role answers or grader data.
 
@@ -55,6 +67,8 @@ python3 scripts/evaluation/compare.py \
 ```
 
 By default all eight cases run twice with alternating baseline/candidate order per fixture. Select a smaller set with repeated `--fixture` arguments, change the sample size with `--repetitions`, or explicitly evaluate changed model pins with `--allow-model-changes`. Each evaluation starts a fresh Codex session using the same local ChatGPT login. The default objective is non-regression. For a targeted experiment, repeat `--improve METRIC` for each quality or efficiency metric, and use `--minimum-improvement` to set the threshold in quality percentage points or relative efficiency percent. Identical projections use a single fresh observation per slot for non-regression and report no paired efficiency measurements. Positive objectives require distinguishable projections. The default 15% efficiency threshold applies per fixture. Use `--efficiency-threshold` to change it or predeclare a reason for a specific increase with `--justify-increase metric=reason`. Cached input tokens are reported and higher cache reuse is allowed.
+
+For a routing experiment, put the proposed model or effort change in a candidate Git revision. Use the same command with `--allow-model-changes --fixture <case>`, repeating `--fixture` for affected responsibilities. For example, use `--fixture architecture-simplicity --fixture plan-consistency` for architecture and planning, or `--fixture documentation-handoff` for documentation. Keep unrelated routing fixed and start with two alternating repetitions. Use controller and child token evidence and paired acceptance before interpreting elapsed time or cache differences.
 
 The JSON report retains every attempt and observed coverage. The text summary goes to stderr. Exit codes are **0** for pass, **1** for fail and **2** for insufficient evidence. Mandatory candidate failures override scores. Unsupported runtime, incomplete evidence and a missing primary efficiency metric prevent a pass. Optional metrics show paired coverage, and efficiency summaries use pairs where both runs passed the quality gates. Dimension scores reflect only the selected fixtures and their observed assertions. Reliability scores track runs with a valid grade or an observed critical failure. Slots with missing evidence remain visible and block a pass.
 

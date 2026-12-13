@@ -35,7 +35,7 @@ OBSERVED_FAILURES = {
 }
 HALT_FAILURES = {
     "usage_limit", "authentication_failed", "chatgpt_auth_required",
-    "unsupported_model", "unsupported_cli_version", "sandbox_unavailable",
+    "unsupported_model", "unsupported_cli_version", "sandbox_unavailable", "connectivity_failed",
 }
 
 
