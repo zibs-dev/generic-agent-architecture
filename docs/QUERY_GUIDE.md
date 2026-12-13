@@ -248,9 +248,13 @@ python3 scripts/release.py check BASE_SHA
 python3 scripts/release.py publish vX.Y.Z OWNER/REPOSITORY
 ```
 
-- `check BASE_SHA`: requires the full base commit SHA from the GitHub event. It validates
-  that `VERSION` increases and that the first `CHANGELOG.md` release heading matches it.
-  When a release is due, it prints the tag name.
+- `check BASE_SHA`: requires the full base commit SHA from the GitHub event. It compares
+  `VERSION` with the latest stable tag known to the checkout (or the base `VERSION` if
+  there are no stable tags), rejects a version lower than the base, and validates the
+  first `CHANGELOG.md` release heading when a release is due. It prints a tag name when
+  `VERSION` is newer than the released version, even if it did not change in the latest
+  push. If the tag already points at `HEAD`, it also prints that tag for a safe GitHub
+  Release retry; otherwise it prints an empty line when no release is due.
 - `publish TAG OWNER/REPOSITORY`: `TAG` must exactly match `v` plus the tested `VERSION`;
   the repository must be a GitHub `owner/repository` slug. This command can create or use
   a remote Git tag and GitHub Release.
